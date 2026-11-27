@@ -1,4 +1,4 @@
-# Nexora Hub
+# Nexora Hub – Open Source PC Game Launcher for Windows and Linux
 
 **All your games. One launcher.** Nexora Hub 0.1.0 Alpha is a local game launcher for Windows 10, Windows 11, and Linux x64. It uses Electron, React, strict TypeScript, Vite, Tailwind CSS, Lucide icons, and SQLite.
 
