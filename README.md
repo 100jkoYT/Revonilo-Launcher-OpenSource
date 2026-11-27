@@ -8,13 +8,13 @@ On Linux, Nexora detects installed Steam games from the standard Steam, XDG and 
 
 Install Node.js 24 and npm, then run `npm ci` and `npm run dev`. On a Linux build host, `npm run dist:linux` generates a Linux x64 AppImage in `release`. Some distributions need FUSE 2 to run AppImages. Linux packages built on Windows should be treated as unverified until tested on Linux.
 
-The portable archive can be unpacked with `tar -xzf Nexora-Hub-0.1.0-alpha-linux-x64.tar.gz` and started with `./linux-unpacked/nexora-hub`. Keep the files in that directory together. The desktop must allow Chromium's renderer sandbox, either through unprivileged user namespaces or the system's supported sandbox configuration.
+The desktop must allow Chromium's renderer sandbox, either through unprivileged user namespaces or the system's supported sandbox configuration.
 
 Linux automatically detects Steam and supports manual games. Epic, Ubisoft, EA, Battle.net, Rockstar, GOG and Xbox discovery currently depends on Windows-specific clients and is unavailable on Linux. Steam handles Proton compatibility. A Proton game may run through Wine processes outside its game directory, so its running state, exit button and playtime tracking may not be available. Linux startup uses a per-user XDG autostart entry, and the desktop must support a system tray to restore a hidden window.
 
 ## Install and use
 
-Open `release/Nexora-Hub-0.1.0-alpha-x64-Setup.exe` to install for the current Windows user. The installer includes the runtime. The unpacked application can also run directly from `release/win-unpacked/Nexora Hub.exe` with its supporting files alongside it. This alpha installer is unsigned.
+Download the Windows installer from the project's GitHub Releases page and open it to install for the current Windows user. The installer includes the runtime. This alpha installer is unsigned.
 
 On first launch, Nexora scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, or mark it as a favorite. **Ctrl+K** focuses library search.
 
