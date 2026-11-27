@@ -51,6 +51,7 @@ export interface Transfer {
   total: number
 }
 export interface Snapshot {
+  version: string
   os: 'windows' | 'linux'
   games: Game[]
   settings: Settings

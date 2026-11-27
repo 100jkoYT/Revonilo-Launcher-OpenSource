@@ -18,7 +18,6 @@ import { randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
 import { existsSync, readFileSync } from 'node:fs'
-import { autoUpdater } from 'electron-updater'
 import { windows } from './windows'
 import { Library, validatePreference } from './database'
 import { checkedExe, directory, localPath, smallFile, within } from './files'
@@ -55,6 +54,7 @@ let quitting = false
 let updateStatus: UpdateStatus = 'unconfigured'
 let updateEnabled = false
 let updateCheck: Promise<void> | null = null
+let autoUpdater: (typeof import('electron-updater', { with: { 'resolution-mode': 'import' } }))['autoUpdater']
 let steamTimes = new Map<string, number>()
 const running = new Map<string, number>()
 const launching = new Set<string>()
@@ -78,14 +78,15 @@ function checkUpdate() {
 }
 function configureUpdates() {
   const config = path.join(process.resourcesPath, 'app-update.yml')
-  if (!app.isPackaged || !existsSync(config)) return
-  // Only signed Windows releases with an embedded publisher are eligible.
-  const content = readFileSync(config, 'utf8')
-  if (!/^publisherName:\s*(?:\S|\r?\n\s*-\s*\S)/m.test(content) || !/^\s*url:\s*['"]?https:\/\//m.test(content)) return
+  if (process.platform !== 'win32' || !app.isPackaged || !existsSync(config)) return
+  // Every update manifest must be signed by the embedded Ed25519 key.
+  autoUpdater.updateManifestPublicKey = readFileSync(path.join(__dirname, '../../build/update-public-key.pem'), 'utf8')
   updateEnabled = true
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = true
   autoUpdater.allowPrerelease = true
+  autoUpdater.channel = 'latest'
+  autoUpdater.crossOriginHeaders = () => []
   autoUpdater.on('update-not-available', () => { updateStatus = 'current'; notify() })
   autoUpdater.on('update-available', () => { updateStatus = 'downloading'; notify() })
   autoUpdater.on('update-downloaded', () => { updateStatus = 'ready'; notify() })
@@ -271,6 +272,7 @@ function registerIPC() {
     return library.entry(value).id
   }
   handle('library:snapshot', (): Snapshot => ({
+    version: app.getVersion(),
     os: process.platform === 'linux' ? 'linux' : 'windows',
     games: library.games(new Set([...running.keys(), ...platformProcesses.keys()]), new Map([...new Set([...launching, ...watching])].filter(id => !running.has(id) && !platformProcesses.has(id)).map(id => [id, 'starting' as const])), steamTimes),
     settings: library.settings(),
@@ -478,6 +480,7 @@ else {
   app
     .whenReady()
     .then(async () => {
+      ;({ autoUpdater } = await import('electron-updater'))
       app.setAppUserModelId('com.nexora.hub')
       if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && ['basic_text', 'unknown'].includes(safeStorage.getSelectedStorageBackend()))) throw new Error('Secure storage is unavailable. Unlock or install a Linux Secret Service keyring or KWallet, then restart Nexora Hub.')
       const prefix = 'nexora-encrypted-v1:'

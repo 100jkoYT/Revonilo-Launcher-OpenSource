@@ -473,7 +473,7 @@ export function About({ t, data, check, install }: { t: Translate; data: Snapsho
         <p>{t('All your games. One launcher.')}</p>
       </div>
       <div className="panel">
-        <Row title={t('Version')}>0.1.0 Alpha</Row>
+        <Row title={t('Version')}>{data.version}</Row>
         <Row title={t('Updates')} help={t(labels[data.update])}>
           {data.update === 'ready' ? <button className="primary-btn" onClick={install}>{t('Restart and install')}</button> :
             data.update !== 'unconfigured' && <button className="secondary-btn" disabled={data.update === 'checking' || data.update === 'downloading'} onClick={check}>{t('Check for updates')}</button>}

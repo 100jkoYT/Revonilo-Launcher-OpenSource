@@ -45,7 +45,7 @@ export async function closeGameProcess(location: string, target: GameProcess) {
     return
   }
   const closed = await powershell<boolean>(
-    "$p=Get-Process -Id ([int]$env:NEXORA_PID) -ErrorAction SilentlyContinue; $ok=$false; if($p -and $p.Path -and $p.Path.Equals($env:NEXORA_EXE,[StringComparison]::OrdinalIgnoreCase)) { $ok=$p.CloseMainWindow(); if(!$ok) { Stop-Process -Id $p.Id -ErrorAction Stop; $ok=$true } }; ConvertTo-Json -InputObject $ok -Compress",
+    "$p=Get-Process -Id ([int]$env:NEXORA_PID) -ErrorAction SilentlyContinue; $ok=$false; if($p -and $p.Path -and $p.Path.Equals($env:NEXORA_EXE,[StringComparison]::OrdinalIgnoreCase)) { $started=$p.StartTime; if($p.CloseMainWindow()) { $null=$p.WaitForExit(5000) }; $current=Get-Process -Id $p.Id -ErrorAction SilentlyContinue; if($current -and $current.Path -and $current.Path.Equals($env:NEXORA_EXE,[StringComparison]::OrdinalIgnoreCase) -and $current.StartTime -eq $started) { Stop-Process -Id $current.Id -Force -ErrorAction Stop; $null=$current.WaitForExit(5000) }; $ok=!(Get-Process -Id $p.Id -ErrorAction SilentlyContinue) }; ConvertTo-Json -InputObject $ok -Compress",
     { NEXORA_PID: String(target.pid), NEXORA_EXE: target.executable },
   )
   if (!closed) throw new Error('cannot-close-game')
