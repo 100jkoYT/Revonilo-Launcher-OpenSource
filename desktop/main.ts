@@ -83,9 +83,9 @@ function configureUpdates() {
   autoUpdater.updateManifestPublicKey = readFileSync(path.join(__dirname, '../../build/update-public-key.pem'), 'utf8')
   updateEnabled = true
   autoUpdater.autoDownload = true
-  autoUpdater.autoInstallOnAppQuit = true
+  autoUpdater.autoInstallEvent = 'onQuit'
   autoUpdater.allowPrerelease = true
-  autoUpdater.channel = 'latest'
+  autoUpdater.channel = 'alpha'
   autoUpdater.crossOriginHeaders = () => []
   autoUpdater.on('update-not-available', () => { updateStatus = 'current'; notify() })
   autoUpdater.on('update-available', () => { updateStatus = 'downloading'; notify() })
