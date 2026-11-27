@@ -1,0 +1,16 @@
+node_modules/
+.tools/
+out/
+dist/
+release/
+release-*/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.pem
+*.p12
+*.pfx
+*.log

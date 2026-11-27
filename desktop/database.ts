@@ -1,0 +1,245 @@
+import { DatabaseSync } from 'node:sqlite'
+import type { Entry, Scan } from './model'
+import {
+  defaults,
+  type Game,
+  type Settings,
+  type Preference,
+  type Transfer,
+  type SessionState,
+} from '../shared/contracts'
+
+type Row = Omit<Entry, 'installed'> & {
+  installed: number
+  favorite: number
+  seconds: number
+  customCover: string | null
+}
+export interface DataProtection {
+  encrypt(value: string): string
+  decrypt(value: string): string
+}
+export function validatePreference(
+  key: unknown,
+  value: unknown,
+): asserts key is Preference {
+  const choices: Record<string, readonly unknown[]> = {
+    language: ['en', 'sl'],
+    theme: ['dark', 'light'],
+    startup: [true, false],
+    tray: [true, false],
+    refresh: ['startup', 'manual', 'periodic'],
+  }
+  if (
+    key === 'accent' &&
+    typeof value === 'string' &&
+    /^#[0-9a-f]{6}$/i.test(value)
+  )
+    return
+  if (
+    typeof key !== 'string' ||
+    !Object.hasOwn(choices, key) ||
+    !choices[key].includes(value)
+  )
+    throw new Error('invalid-setting')
+}
+export class Library {
+  private db: DatabaseSync
+  constructor(file: string, private protection?: DataProtection) {
+    this.db = new DatabaseSync(file)
+    this.db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000; PRAGMA secure_delete=ON;')
+    this.db.exec(
+      'CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);' +
+        'CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, platform TEXT NOT NULL, title TEXT NOT NULL, location TEXT NOT NULL, target TEXT NOT NULL, installed INTEGER NOT NULL, size INTEGER NOT NULL, lastPlayed INTEGER NOT NULL DEFAULT 0, cover TEXT, hero TEXT, customCover TEXT, favorite INTEGER NOT NULL DEFAULT 0, seconds INTEGER NOT NULL DEFAULT 0);',
+    )
+    if (protection) this.protectExistingData()
+  }
+  private encode(value: string) { return this.protection ? this.protection.encrypt(value) : value }
+  private decode(value: string) { return this.protection ? this.protection.decrypt(value) : value }
+  private protectExistingData() {
+    if (this.setting('protectedDataV1') === true) return
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      const meta = this.db.prepare('SELECT key, value FROM meta').all()
+      const updateMeta = this.db.prepare('UPDATE meta SET value=? WHERE key=?')
+      for (const row of meta) updateMeta.run(this.encode(this.decode(String(row.value))), String(row.key))
+      const rows = this.db.prepare('SELECT id,title,location,target,cover,hero,customCover FROM games').all()
+      const update = this.db.prepare('UPDATE games SET title=?,location=?,target=?,cover=?,hero=?,customCover=? WHERE id=?')
+      for (const row of rows) {
+        const protectedValue = (value: unknown) => value === null ? null : this.encode(this.decode(String(value)))
+        update.run(protectedValue(row.title), protectedValue(row.location), protectedValue(row.target), protectedValue(row.cover), protectedValue(row.hero), protectedValue(row.customCover), String(row.id))
+      }
+      this.save('protectedDataV1', true)
+      this.db.exec('COMMIT')
+    } catch (error) { this.db.exec('ROLLBACK'); throw error }
+    this.db.exec('VACUUM')
+    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+  }
+  close() {
+    this.db.close()
+  }
+  private setting(key: string): unknown {
+    const row = this.db.prepare('SELECT value FROM meta WHERE key=?').get(key)
+    return row ? JSON.parse(this.decode(String(row.value))) : undefined
+  }
+  private save(key: string, value: unknown) {
+    this.db
+      .prepare(
+        'INSERT INTO meta VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+      )
+      .run(key, this.encode(JSON.stringify(value)))
+  }
+  settings(): Settings {
+    return {
+      ...defaults,
+      ...Object.fromEntries(
+        Object.keys(defaults).map((k) => [
+          k,
+          this.setting(k) ?? defaults[k as keyof Settings],
+        ]),
+      ),
+    }
+  }
+  preference(key: Preference, value: string | boolean) {
+    validatePreference(key, value)
+    this.save(key, value)
+  }
+  initializeBackground() {
+    if (this.setting('backgroundDefaultsV1') === true) return false
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      this.save('tray', true)
+      this.save('startup', true)
+      this.save('backgroundDefaultsV1', true)
+      this.db.exec('COMMIT')
+      return true
+    } catch (error) { this.db.exec('ROLLBACK'); throw error }
+  }
+  removeManual(id: string) {
+    const result = this.db.prepare("DELETE FROM games WHERE id=? AND platform='manual'").run(id)
+    if (!result.changes) throw new Error('not-manual')
+  }
+  directories(paths: string[]) {
+    this.save('directories', paths)
+  }
+  get lastScan() {
+    return Number(this.setting('lastScan') ?? 0)
+  }
+  get warnings(): string[] {
+    return (this.setting('warnings') ?? []) as string[]
+  }
+  get transfers(): Transfer[] {
+    return (this.setting('transfers') ?? []) as Transfer[]
+  }
+  private rows() {
+    const rows = this.db
+      .prepare('SELECT * FROM games ORDER BY title COLLATE NOCASE, id')
+      .all() as unknown as Row[]
+    return rows.map(row => this.decodeRow(row)).sort((a, b) => a.title.localeCompare(b.title))
+  }
+  private decodeRow(row: Row): Row {
+    return { ...row, title: this.decode(row.title), location: this.decode(row.location), target: this.decode(row.target),
+      cover: row.cover === null ? null : this.decode(row.cover), hero: row.hero === null ? null : this.decode(row.hero),
+      customCover: row.customCover === null ? null : this.decode(row.customCover) }
+  }
+  entry(id: string) {
+    const row = this.db
+      .prepare('SELECT * FROM games WHERE id=?')
+      .get(id) as unknown as Row | undefined
+    if (!row) throw new Error('unknown-game')
+    return { ...this.decodeRow(row), installed: !!row.installed }
+  }
+  manualEntries(): Entry[] {
+    return this.rows()
+      .filter((r) => r.platform === 'manual')
+      .map((r) => ({ ...r, installed: !!r.installed }))
+  }
+  games(running: Set<string>, sessions: ReadonlyMap<string, SessionState> = new Map(), steamTimes: ReadonlyMap<string, number> = new Map()): Game[] {
+    return this.rows().map((r) => {
+      const art = (kind: string, file: string | null) =>
+        file
+          ? file.startsWith('https://cdn1.epicgames.com/') ? file : 'nexora-art://library/' +
+            kind +
+            '/' +
+            encodeURIComponent(r.id) +
+            '?v=' +
+            encodeURIComponent(file.split(/[\\/]/).pop() ?? '')
+          : null
+      return {
+        id: r.id,
+        platform: r.platform,
+        title: r.title,
+        location: r.location,
+        size: r.size,
+        installed: !!r.installed,
+        lastPlayed: r.lastPlayed,
+        favorite: !!r.favorite,
+        seconds: r.seconds,
+        steamSeconds: r.platform === 'steam' ? steamTimes.get(r.target) ?? null : null,
+        customCover: !!r.customCover,
+        running: running.has(r.id),
+        session: sessions.get(r.id) ?? 'idle',
+        cover: art('cover', r.customCover || r.cover),
+        hero: art('hero', r.customCover || r.hero || r.cover),
+      }
+    })
+  }
+  put(e: Entry) {
+    this.db
+      .prepare(
+        'INSERT INTO games(id,platform,title,location,target,installed,size,lastPlayed,cover,hero) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,location=excluded.location,target=excluded.target,installed=excluded.installed,size=excluded.size,lastPlayed=max(games.lastPlayed,excluded.lastPlayed),cover=excluded.cover,hero=excluded.hero',
+      )
+      .run(
+        e.id,
+        e.platform,
+        this.encode(e.title),
+        this.encode(e.location),
+        this.encode(e.target),
+        Number(e.installed),
+        e.size,
+        e.lastPlayed,
+        e.cover === null ? null : this.encode(e.cover),
+        e.hero === null ? null : this.encode(e.hero),
+      )
+  }
+  reconcile(scans: Scan[]) {
+    this.db.exec('BEGIN IMMEDIATE')
+    try {
+      for (const scan of scans) {
+        if (scan.complete && scan.platform !== 'manual')
+          this.db
+            .prepare('UPDATE games SET installed=0 WHERE platform=?')
+            .run(scan.platform)
+        for (const entry of scan.entries) this.put(entry)
+      }
+      this.save('lastScan', Date.now())
+      this.save('warnings', [...new Set(scans.flatMap((s) => s.warnings))])
+      this.save(
+        'transfers',
+        scans.flatMap((s) => s.transfers ?? []),
+      )
+      this.db.exec('COMMIT')
+    } catch (err) {
+      this.db.exec('ROLLBACK')
+      throw err
+    }
+  }
+  favorite(id: string, value: boolean) {
+    this.db
+      .prepare('UPDATE games SET favorite=? WHERE id=?')
+      .run(Number(value), id)
+  }
+  setCover(id: string, file: string | null) {
+    this.db.prepare('UPDATE games SET customCover=? WHERE id=?').run(file === null ? null : this.encode(file), id)
+  }
+  played(id: string) {
+    this.db
+      .prepare('UPDATE games SET lastPlayed=? WHERE id=?')
+      .run(Date.now(), id)
+  }
+  addSeconds(id: string, seconds: number) {
+    this.db
+      .prepare('UPDATE games SET seconds=seconds+? WHERE id=?')
+      .run(seconds, id)
+  }
+}

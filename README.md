@@ -1,0 +1,87 @@
+# Nexora Hub
+
+**All your games. One launcher.** Nexora Hub 0.1.0 Alpha is a local game launcher for Windows 10, Windows 11, and Linux x64. It uses Electron, React, strict TypeScript, Vite, Tailwind CSS, Lucide icons, and SQLite.
+
+## Linux
+
+On Linux, Nexora detects installed Steam games from the standard Steam, XDG and Flatpak Steam library locations and can open them through Steam, including titles configured with Proton. It can import and run local executable ELF files and AppImages. A desktop environment with an unlocked Secret Service keyring or KWallet is required for protected library fields. Linux profile data is stored under the user's Electron configuration directory and is tied to the keyring that encrypted it.
+
+Install Node.js 24 and npm, then run `npm ci` and `npm run dev`. On a Linux build host, `npm run dist:linux` generates a Linux x64 AppImage in `release`. Some distributions need FUSE 2 to run AppImages. Linux packages built on Windows should be treated as unverified until tested on Linux.
+
+The portable archive can be unpacked with `tar -xzf Nexora-Hub-0.1.0-alpha-linux-x64.tar.gz` and started with `./linux-unpacked/nexora-hub`. Keep the files in that directory together. The desktop must allow Chromium's renderer sandbox, either through unprivileged user namespaces or the system's supported sandbox configuration.
+
+Linux automatically detects Steam and supports manual games. Epic, Ubisoft, EA, Battle.net, Rockstar, GOG and Xbox discovery currently depends on Windows-specific clients and is unavailable on Linux. Steam handles Proton compatibility. A Proton game may run through Wine processes outside its game directory, so its running state, exit button and playtime tracking may not be available. Linux startup uses a per-user XDG autostart entry, and the desktop must support a system tray to restore a hidden window.
+
+## Install and use
+
+Open `release/Nexora-Hub-0.1.0-alpha-x64-Setup.exe` to install for the current Windows user. The installer includes the runtime. The unpacked application can also run directly from `release/win-unpacked/Nexora Hub.exe` with its supporting files alongside it. This alpha installer is unsigned.
+
+On first launch, Nexora scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, or mark it as a favorite. **Ctrl+K** focuses library search.
+
+| Source | Discovery and launching |
+| --- | --- |
+| Steam | Reads local registry install paths, `libraryfolders.vdf`, and `appmanifest_*.acf`. Checks the install folder and fully-installed flag. Reads cached Steam artwork, including hashed artwork directories. Launches using `steam://rungameid/<appid>`. |
+| Epic Games | Reads `.item` files in `%PROGRAMDATA%/Epic/EpicGamesLauncher/Data/Manifests` and configured manifest folders. Checks the installed executable and skips incomplete installs and DLC records. Uses the Epic launch protocol. |
+| Manual | Imports a local `.exe` selected through the Windows file picker. Validates the canonical path and PE signature, then starts the program with its installation directory as the working directory. |
+| Other sources | Ubisoft Connect, EA App, Battle.net, Rockstar Games, GOG Galaxy, and Xbox / Microsoft Store appear as **Coming soon**. |
+
+Steam and Epic remain responsible for authentication, licensing, parental controls, updates, and platform installations. Platform launch requests require the corresponding client and a registered protocol handler. Store copies keep separate identities. Repeated scans and imports deduplicate by platform ID or canonical executable path. Selecting an executable inside a detected platform installation opens that existing game.
+
+Steam can include tools, demos, and applications alongside games. The launcher excludes Steamworks Common Redistributables. **Downloads** shows active, paused, or staging Steam transfers reported at the last refresh. Transfer controls and Epic download progress live in the platform clients.
+
+## Library data and settings
+
+Library titles, paths, artwork references, and settings are protected with Windows user-account encryption on first launch. Game identifiers, numeric playtime, favorites, installation flags, and custom image files remain visible locally. Keep access to the same Windows account to read the protected information. The distributed application also uses a minified build and validates its application archive at startup.
+
+- Nexora stores favorites, settings, discovery results, launch history, and measured playtime in `%APPDATA%/Nexora Hub/library.sqlite`. Custom covers live in the adjacent `artwork` folder. Built-in artwork and fonts work offline.
+- Steam's last-played timestamp and successful Nexora launch requests populate **Recently played**. A platform handoff records a launch request. Runtime measurement applies to directly launched manual processes while Nexora is open. A bootstrapper that exits after starting another process will have a short measured session.
+- A completed scan marks disappeared installations unavailable and retains their history. A partially unreadable provider scan retains previous entries and shows a warning.
+- **Settings → Scan folders** accepts a Steam library root, its `steamapps` directory, or an Epic manifest directory. Choose a standalone executable through **Add game**.
+- Choose English or Slovenian, a light or dark theme, and a preset or custom accent. Library refresh can run on startup, every 15 minutes while Nexora is open, or on demand.
+- With **Minimize to system tray** enabled, minimizing or closing the window hides it. Double-click the tray icon to reopen it, or choose **Quit** from its menu.
+
+## Development
+
+### Automatic updates
+
+Installed Windows builds check for updates on startup and every six hours. The update downloads in the background and installs on application exit, or immediately when the user chooses **Restart and install** in About. A build without an update feed displays **Updates are not configured**.
+
+To enable updates for a release, configure electron-builder with an HTTPS generic publish URL and sign the Windows installer with an Authenticode certificate. The generated `app-update.yml` must include the expected signing publisher. Build a new version for every release and publish the generated channel YAML, installer, and blockmap together to that URL. Alpha releases use their prerelease channel. Keep the signing key private and preserve the publisher identity across releases. Distribute one signed, configured installer to existing users before subsequent automatic updates can be received. See the [electron-builder update guide](https://www.electron.build/docs/features/auto-update/).
+
+Use Windows x64 with Node.js 24 LTS and npm. Development and packaging require internet access for the initial npm, Electron, and NSIS downloads.
+
+```powershell
+npm install
+npm run dev
+```
+
+The development command compiles the Electron main process and preload, starts Vite on the loopback interface, and opens the desktop window. Renderer edits reload automatically. Restart the development command after changing the main process or preload.
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | Checks TypeScript, React, and development scripts with ESLint. |
+| `npm run typecheck` | Checks the renderer, shared contract, tests, and Electron sources in strict mode. |
+| `npm run test` | Runs Windows filesystem fixtures and SQLite persistence and rollback tests. |
+| `npm run build` | Writes compiled Electron files to `out` and renderer assets to `dist`. |
+| `npm run dist` | Builds the application and generates the x64 per-user NSIS installer in `release`. |
+| `npm run dist:linux` | On Linux, builds the x64 AppImage in `release`. |
+
+The lockfile records the dependency graph. Use `npm ci` for a clean reproducible install. Electron provides SQLite through `node:sqlite`. The project needs no native SQLite addon rebuild.
+
+## Project layout
+
+```text
+desktop/main.ts            Window lifecycle, tray, launch orchestration, validated IPC
+desktop/preload.ts         Narrow context-isolated renderer bridge
+desktop/database.ts        SQLite transactions, discovery state and user metadata
+desktop/integrations/      Steam, Epic, standalone executable and VDF adapters
+desktop/files.ts           Bounded reads, containment and executable validation
+shared/contracts.ts        Renderer-facing types and preferences
+src/                       React pages, components, localizations and styles
+tests/                     Manifest, executable, launch-target and database fixtures
+build/                     Windows icon assets
+```
+
+The renderer runs sandboxed with Node integration disabled. Native file dialogs select import paths. Launch IPC accepts a stored game ID. The main process constructs platform URLs from validated identifiers and starts manual executables without a command shell. Scans read manifests and artwork. Nexora writes its own data under its application profile.
+
+Platform behavior and security references are available in the [Epic protocol documentation](https://dev.epicgames.com/docs/epic-games-store/protocol-activation), the [Steam browser protocol reference](https://developer.valvesoftware.com/wiki/Steam_browser_protocol), and the [Electron security guide](https://www.electronjs.org/docs/latest/tutorial/security).

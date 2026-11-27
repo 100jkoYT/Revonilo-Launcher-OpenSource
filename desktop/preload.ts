@@ -1,0 +1,31 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import type { HubAPI } from '../shared/contracts'
+const api: HubAPI = {
+  snapshot: () => ipcRenderer.invoke('library:snapshot'),
+  refresh: () => ipcRenderer.invoke('library:refresh'),
+  importGame: () => ipcRenderer.invoke('game:import'),
+  removeGame: (id) => ipcRenderer.invoke('game:remove', id),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  favorite: (id, value) => ipcRenderer.invoke('game:favorite', id, value),
+  launch: (id) => ipcRenderer.invoke('game:launch', id),
+  exitGame: (id) => ipcRenderer.invoke('game:exit', id),
+  install: (id) => ipcRenderer.invoke('game:install', id),
+  cover: (id) => ipcRenderer.invoke('game:cover', id),
+  resetCover: (id) => ipcRenderer.invoke('game:reset-cover', id),
+  achievements: (id) => ipcRenderer.invoke('game:achievements', id),
+  preference: (key, value) =>
+    ipcRenderer.invoke('settings:preference', key, value),
+  addDirectory: () => ipcRenderer.invoke('settings:add-directory'),
+  removeDirectory: (index) =>
+    ipcRenderer.invoke('settings:remove-directory', index),
+  window: (action) => ipcRenderer.invoke('window:action', action),
+  onChange: (callback) => {
+    const handler = () => callback()
+    ipcRenderer.on('library:changed', handler)
+    return () => {
+      ipcRenderer.removeListener('library:changed', handler)
+    }
+  },
+}
+contextBridge.exposeInMainWorld('hub', api)
