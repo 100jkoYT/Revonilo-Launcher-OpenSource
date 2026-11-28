@@ -1,4 +1,4 @@
-import type { StoreComparison, StoreGame, StoreOffer } from '../../shared/contracts'
+import type { StoreComparison, StoreDeal, StoreDeals, StoreGame, StoreOffer } from '../../shared/contracts'
 
 const BASE = 'https://www.cheapshark.com/api/1.0/'
 const USER_AGENT = 'NexoraHub/1.0 (https://github.com/100jkoYT/Nexora-Hub-OpenSource)'
@@ -35,6 +35,16 @@ function money(value: unknown): number | null {
   const amount = Number(value)
   return Number.isFinite(amount) ? amount : null
 }
+function activeStores(stores: unknown): Map<string, string> {
+  if (!Array.isArray(stores)) throw new Error('store-response')
+  const names = new Map<string, string>()
+  for (const value of stores.slice(0, 100)) {
+    const store = record(value)
+    const name = boundedText(store.storeName, 80)
+    if (numericId(store.storeID) && store.isActive === 1 && name) names.set(store.storeID, name)
+  }
+  return names
+}
 export function parseStoreSearch(input: unknown): StoreGame[] {
   if (!Array.isArray(input)) throw new Error('store-response')
   return input.slice(0, 20).flatMap(value => {
@@ -49,12 +59,7 @@ export function parseStoreOffers(id: string, input: unknown, stores: unknown, no
   const info = record(result.info)
   const title = boundedText(info.title, 200)
   if (!title || !Array.isArray(result.deals) || !Array.isArray(stores)) throw new Error('store-response')
-  const names = new Map<string, string>()
-  for (const value of stores.slice(0, 100)) {
-    const store = record(value)
-    const name = boundedText(store.storeName, 80)
-    if (numericId(store.storeID) && store.isActive === 1 && name) names.set(store.storeID, name)
-  }
+  const names = activeStores(stores)
   const offers: StoreOffer[] = []
   const seen = new Set<string>()
   for (const value of result.deals.slice(0, 100)) {
@@ -69,6 +74,23 @@ export function parseStoreOffers(id: string, input: unknown, stores: unknown, no
   }
   offers.sort((a, b) => a.price - b.price || a.store.localeCompare(b.store))
   return { game: { id, title, steamId: steamId(info.steamAppID), image: imageUrl(info.thumb) }, offers, fetchedAt: now }
+}
+export function parseFeaturedDeals(input: unknown, stores: unknown, now = Date.now()): StoreDeals {
+  if (!Array.isArray(input)) throw new Error('store-response')
+  const names = activeStores(stores)
+  const results = new Map<string, StoreDeal>()
+  for (const value of input.slice(0, 60)) {
+    const row = record(value)
+    const title = boundedText(row.title, 200)
+    const price = money(row.salePrice)
+    const retail = money(row.normalPrice)
+    const store = typeof row.storeID === 'string' ? names.get(row.storeID) : undefined
+    if (!numericId(row.gameID) || !title || price === null || retail === null || !store || retail <= price) continue
+    const prior = results.get(row.gameID)
+    if (prior && prior.price <= price) continue
+    results.set(row.gameID, { game: { id: row.gameID, title, steamId: steamId(row.steamAppID), image: imageUrl(row.thumb) }, store, price, retail, discount: Math.round((retail - price) / retail * 100) })
+  }
+  return { deals: [...results.values()], fetchedAt: now }
 }
 async function request(endpoint: string, params?: Record<string, string>): Promise<unknown> {
   const url = new URL(endpoint, BASE)
@@ -92,6 +114,16 @@ async function request(endpoint: string, params?: Record<string, string>): Promi
 export async function searchStore(input: unknown): Promise<StoreGame[]> {
   const query = validStoreQuery(input)
   return parseStoreSearch(await request('games', { title: query, limit: '20' }))
+}
+let featuredCache: StoreDeals | null = null
+let featuredRequest: Promise<StoreDeals> | null = null
+export function featuredStoreDeals(): Promise<StoreDeals> {
+  if (featuredCache && Date.now() - featuredCache.fetchedAt < 10 * 60 * 1000) return Promise.resolve(featuredCache)
+  if (featuredRequest) return featuredRequest
+  featuredRequest = Promise.all([request('deals', { sortBy: 'Deal Rating', onSale: '1', pageSize: '60' }), request('stores')])
+    .then(([deals, stores]) => { featuredCache = parseFeaturedDeals(deals, stores); return featuredCache })
+    .finally(() => { featuredRequest = null })
+  return featuredRequest
 }
 export async function storeOffers(input: unknown): Promise<StoreComparison> {
   const id = validStoreGameId(input)

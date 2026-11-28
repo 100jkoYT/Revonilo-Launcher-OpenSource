@@ -8,6 +8,7 @@ const api: HubAPI = {
   checkUpdate: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   searchStore: (query) => ipcRenderer.invoke('store:search', query),
+  featuredStoreDeals: () => ipcRenderer.invoke('store:featured'),
   storeOffers: (id) => ipcRenderer.invoke('store:offers', id),
   openStoreOffer: (gameId, offerId) => ipcRenderer.invoke('store:open', gameId, offerId),
   favorite: (id, value) => ipcRenderer.invoke('game:favorite', id, value),

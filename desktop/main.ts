@@ -31,7 +31,7 @@ import { manualGame, refreshManual } from './integrations/manual'
 import { protocolFor } from './launch-target'
 import { closeGameProcess, findGameProcesses, type GameProcess } from './game-process'
 import { linuxAutostartEnabled, setLinuxAutostart } from './linux-autostart'
-import { searchStore, storeOffers, storeOfferTarget, validStoreGameId } from './integrations/store'
+import { featuredStoreDeals, searchStore, storeOffers, storeOfferTarget, validStoreGameId } from './integrations/store'
 import type { Snapshot, UpdateStatus } from '../shared/contracts'
 
 const dev = !app.isPackaged && process.env.NEXORA_DEV === '1'
@@ -287,6 +287,7 @@ function registerIPC() {
   }))
   handle('library:refresh', refresh)
   handle('store:search', searchStore)
+  handle('store:featured', featuredStoreDeals)
   handle('store:offers', async (value) => {
     const result = await storeOffers(value)
     if (storeComparisons.size >= 20) storeComparisons.clear()

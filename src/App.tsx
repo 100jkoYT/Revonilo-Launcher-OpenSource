@@ -423,7 +423,7 @@ export default function App() {
                 })
               : ''}
             <i />
-            v{data?.version ?? '1.0.1'}
+            v{data?.version ?? '1.0.2'}
           </span>
         </footer>
       </div>
