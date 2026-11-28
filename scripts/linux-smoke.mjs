@@ -8,9 +8,11 @@ import { DatabaseSync } from 'node:sqlite'
 import { chromium } from 'playwright'
 
 const root = mkdtempSync(path.join(tmpdir(), 'nexora-smoke-'))
-const profile = path.join(root, 'profile')
+// For an upgrade check, exercise the real default path within an isolated XDG root.
+const checkDefaultPath = Boolean(process.env.REVONILO_OLD_APPRUN)
+const profile = checkDefaultPath ? path.join(root, 'config', 'Nexora Hub') : path.join(root, 'profile')
 const gameDir = path.join(root, 'game')
-mkdirSync(profile)
+mkdirSync(profile, { recursive: true })
 mkdirSync(gameDir)
 const source = path.join(gameDir, 'fixture.c')
 const game = path.join(gameDir, 'fixture')
@@ -29,7 +31,7 @@ db.close()
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 async function start(executable = path.resolve('squashfs-root/AppRun')) {
   const child = spawn(executable, [
-    '--no-sandbox', '--password-store=gnome-libsecret', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    '--no-sandbox', '--password-store=gnome-libsecret', '--remote-debugging-port=0', ...(checkDefaultPath ? [] : [`--user-data-dir=${profile}`]),
   ], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, HOME: root, XDG_CONFIG_HOME: path.join(root, 'config') } })
   let output = ''
   child.stdout.on('data', data => { output += data })
