@@ -114,7 +114,7 @@ export function GameDetails({
                   : t('Never'),
               ],
               [
-                game.platform === 'steam' ? 'Steam playtime' : game.platform === 'epic' ? 'Epic playtime tracked by Nexora' : 'Tracked playtime',
+                game.platform === 'steam' ? 'Steam playtime' : game.platform === 'epic' ? 'Epic playtime tracked by Revonilo Launcher' : 'Tracked playtime',
                 seconds !== null ? time : t('Managed by platform'),
               ],
               [
@@ -262,7 +262,7 @@ export function SettingsPage({
         <Row
           title={t('Minimize to system tray')}
           help={t(
-            'Keep Nexora running when the window is minimized or closed.',
+            'Keep Revonilo Launcher running when the window is minimized or closed.',
           )}
         >
           {toggle('tray', 'Minimize to system tray')}
@@ -330,7 +330,7 @@ export function Integrations({
       <h1>{t('Integrations')}</h1>
       <p className="intro">
         {t(
-          data.os === 'linux' ? 'Steam is detected locally on Linux. Epic integration is available on Windows; other integrations are coming soon.' : 'Nexora reads installed games from local manifests. Your platform client handles sign-in and launching.',
+          data.os === 'linux' ? 'Steam is detected locally on Linux. Epic integration is available on Windows; other integrations are coming soon.' : 'Revonilo Launcher reads installed games from local manifests. Your platform client handles sign-in and launching.',
         )}
       </p>
       <h3 className="group-title">{t('Available integrations')}</h3>
@@ -470,7 +470,7 @@ export function About({ t, data, check, install }: { t: Translate; data: Snapsho
       <h1>{t('About')}</h1>
       <div className="about-banner">
         <BrandMark />
-        <h2>Nexora Hub</h2>
+        <h2>Revonilo Launcher</h2>
         <p>{t('All your games. One launcher.')}</p>
       </div>
       <div className="panel">
@@ -485,3 +485,4 @@ export function About({ t, data, check, install }: { t: Translate; data: Snapsho
     </section>
   )
 }
+

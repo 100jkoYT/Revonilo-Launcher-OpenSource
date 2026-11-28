@@ -1,7 +1,7 @@
 import type { StoreComparison, StoreDeal, StoreDeals, StoreGame, StoreOffer } from '../../shared/contracts'
 
 const BASE = 'https://www.cheapshark.com/api/1.0/'
-const USER_AGENT = 'NexoraHub/1.0 (https://github.com/100jkoYT/Nexora-Hub-OpenSource)'
+const USER_AGENT = 'RevoniloLauncher/1.0 (https://github.com/100jkoYT/Revonilo-Launcher)'
 const record = (value: unknown): Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 const numericId = (value: unknown): value is string => typeof value === 'string' && /^\d{1,12}$/.test(value)
 const boundedText = (value: unknown, limit: number): string => typeof value === 'string' ? value.trim().slice(0, limit) : ''
@@ -136,3 +136,5 @@ export function storeOfferTarget(comparison: StoreComparison, input: unknown): s
   if (!offer) throw new Error('invalid-store-offer')
   return 'https://www.cheapshark.com/redirect?dealID=' + encodeURIComponent(offer.id)
 }
+
+

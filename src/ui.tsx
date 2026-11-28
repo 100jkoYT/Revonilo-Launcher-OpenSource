@@ -10,10 +10,9 @@ export function PlatformMark({ platform }: { platform: Platform }) {
 }
 export function BrandMark() {
   return (
-    <span className="brand-mark" aria-hidden="true">
-      <i />
-      <b />
-    </span>
+    <svg className="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+      <path fill="currentColor" d="M7 4h15c6 0 9 3 9 8 0 4-2.5 7-6 8l5 12H20l-4-10h-3l-2 10H2L7 4zm8 7-1 5h6c2 0 3-1 3-3s-1-2-3-2h-5z" />
+    </svg>
   )
 }
 export function IconButton({

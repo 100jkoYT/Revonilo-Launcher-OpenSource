@@ -221,8 +221,8 @@ export default function App() {
     >
       <div className="titlebar">
         <span>
-          <span className="title-mark" />
-          Nexora Hub
+          <BrandMark />
+          Revonilo Launcher
         </span>
         <div>
           <IconButton label={t('Minimize')} click={() => doWindow('minimize')}>
@@ -247,11 +247,11 @@ export default function App() {
         <button
           className="brand"
           onClick={() => go('Home')}
-          aria-label="Nexora Hub"
+          aria-label="Revonilo Launcher"
         >
           <BrandMark />
           <span>
-            NEXORA<span className="brand-hub">HUB</span>
+            REVONILO<span className="brand-hub">LAUNCHER</span>
           </span>
         </button>
         <nav className="main-nav">
@@ -342,7 +342,7 @@ export default function App() {
                 <>
                   <p>
                     {t(
-                      'Open Nexora Hub in its desktop window to access your local games.',
+                      'Open Revonilo Launcher in its desktop window to access your local games.',
                     )}
                   </p>
                   <button className="secondary-btn" onClick={read}>
@@ -371,7 +371,7 @@ export default function App() {
                   refresh={refresh}
                 />
               )}
-              {page === 'Home' && <div className="playtime-summary"><strong>{t('Total known playtime')}</strong><span>{new Intl.NumberFormat(lang, { style: 'unit', unit: 'hour', maximumFractionDigits: 1 }).format(data.totalSeconds / 3600)}</span><small>{t('Includes Steam and games tracked by Nexora.')}</small></div>}
+              {page === 'Home' && <div className="playtime-summary"><strong>{t('Total known playtime')}</strong><span>{new Intl.NumberFormat(lang, { style: 'unit', unit: 'hour', maximumFractionDigits: 1 }).format(data.totalSeconds / 3600)}</span><small>{t('Includes Steam and games tracked by Revonilo Launcher.')}</small></div>}
               {page in workspace && (
                 <LibraryView
                   key={page}
@@ -423,7 +423,7 @@ export default function App() {
                 })
               : ''}
             <i />
-            v{data?.version ?? '1.0.2'}
+            v{data?.version ?? '1.0.3'}
           </span>
         </footer>
       </div>
@@ -447,7 +447,7 @@ export default function App() {
         <div className="update-dialog">
           <Download size={26}/>
           <h2>{t('New update available')}</h2>
-          <p>{t(data.update === 'ready' ? 'The update is ready. Restart Nexora Hub to install it.' : 'The update is downloading. You can install it when it is ready.')}</p>
+          <p>{t(data.update === 'ready' ? 'The update is ready. Restart Revonilo Launcher to install it.' : 'The update is downloading. You can install it when it is ready.')}</p>
           <small>{t('You can install this update later in About → Updates.')}</small>
           <div><button className="secondary-btn" onClick={() => setUpdateDismissed(true)}>{t('Later')}</button><button className="primary-btn" disabled={data.update !== 'ready'} onClick={() => void run(() => api!.installUpdate())}>{t('Update now')}</button></div>
         </div>
@@ -464,3 +464,5 @@ export default function App() {
     </div>
   )
 }
+
+

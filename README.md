@@ -1,14 +1,14 @@
-# Nexora Hub – Open Source PC Game Launcher for Windows and Linux
+# Revonilo Launcher – Open Source PC Game Launcher for Windows and Linux
 
-**All your games. One launcher.** Nexora Hub is a local game launcher for Windows 10, Windows 11, and Linux x64. It uses Electron, React, strict TypeScript, Vite, Tailwind CSS, Lucide icons, and SQLite.
+**All your games. One launcher.** Revonilo Launcher is a local game launcher for Windows 10, Windows 11, and Linux x64. It uses Electron, React, strict TypeScript, Vite, Tailwind CSS, Lucide icons, and SQLite.
 
 The source code is available under the [MIT License](LICENSE).
 
 ## Linux
 
-On Linux, Nexora detects installed Steam games from the standard Steam, XDG and Flatpak Steam library locations and can open them through Steam, including titles configured with Proton. It can import and run local executable ELF files and AppImages. A desktop environment with an unlocked Secret Service keyring or KWallet is required for protected library fields. Linux profile data is stored under the user's Electron configuration directory and is tied to the keyring that encrypted it.
+On Linux, Revonilo Launcher detects installed Steam games from the standard Steam, XDG and Flatpak Steam library locations and can open them through Steam, including titles configured with Proton. It can import and run local executable ELF files and AppImages. A desktop environment with an unlocked Secret Service keyring or KWallet is required for protected library fields. Linux profile data is stored under the user's Electron configuration directory and is tied to the keyring that encrypted it.
 
-Download the Linux x64 AppImage from GitHub Releases, make it executable (`chmod +x Nexora-Hub-*.AppImage`), and run it. Some distributions need FUSE 2 to run AppImages. The AppImage is built on Linux and smoke-tested in an isolated virtual desktop; real games, Proton, tray behavior and desktop integration still need live testing. The CI smoke test disables the Chromium sandbox only in its isolated test environment; normal application launches retain it.
+Download the Linux x64 AppImage from GitHub Releases, make it executable (`chmod +x Revonilo-Launcher-*.AppImage`), and run it. Some distributions need FUSE 2 to run AppImages. The AppImage is built on Linux and smoke-tested in an isolated virtual desktop; real games, Proton, tray behavior and desktop integration still need live testing. The CI smoke test disables the Chromium sandbox only in its isolated test environment; normal application launches retain it.
 
 For development, install Node.js 24 and npm, then run `npm ci` and `npm run dev`. On a Linux build host, `npm run dist:linux` generates a Linux x64 AppImage in `release`.
 
@@ -20,7 +20,7 @@ Linux automatically detects Steam and supports manual games. Epic, Ubisoft, EA, 
 
 Download the Windows installer from the project's GitHub Releases page and open it to install for the current Windows user. The installer includes the runtime. The installer is unsigned.
 
-On first launch, Nexora scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, or mark it as a favorite. **Ctrl+K** focuses library search.
+On first launch, Revonilo Launcher scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, or mark it as a favorite. **Ctrl+K** focuses library search.
 
 | Source | Discovery and launching |
 | --- | --- |
@@ -39,12 +39,12 @@ Steam can include tools, demos, and applications alongside games. The launcher e
 
 Library titles, paths, artwork references, and settings are protected with Windows user-account encryption on first launch. Game identifiers, numeric playtime, favorites, installation flags, and custom image files remain visible locally. Keep access to the same Windows account to read the protected information. The distributed application also uses a minified build and validates its application archive at startup.
 
-- Nexora stores favorites, settings, discovery results, launch history, and measured playtime in `%APPDATA%/Nexora Hub/library.sqlite`. Custom covers live in the adjacent `artwork` folder. Built-in artwork and fonts work offline.
-- Steam's last-played timestamp and successful Nexora launch requests populate **Recently played**. A platform handoff records a launch request. Runtime measurement applies to directly launched manual processes while Nexora is open. A bootstrapper that exits after starting another process will have a short measured session.
-- Steam playtime and achievement details come from the most recently used Steam account's local cache and may be unavailable or incomplete. Epic playtime only includes processes Nexora could track while it was running; it is not the account's total Epic playtime. Achievement data from Epic and manual games is unavailable.
+- Revonilo Launcher stores favorites, settings, discovery results, launch history, and measured playtime in `%APPDATA%/Nexora Hub/library.sqlite`. Custom covers live in the adjacent `artwork` folder. Built-in artwork and fonts work offline.
+- Steam's last-played timestamp and successful Revonilo Launcher launch requests populate **Recently played**. A platform handoff records a launch request. Runtime measurement applies to directly launched manual processes while Revonilo Launcher is open. A bootstrapper that exits after starting another process will have a short measured session.
+- Steam playtime and achievement details come from the most recently used Steam account's local cache and may be unavailable or incomplete. Epic playtime only includes processes Revonilo Launcher could track while it was running; it is not the account's total Epic playtime. Achievement data from Epic and manual games is unavailable.
 - A completed scan marks disappeared installations unavailable and retains their history. A partially unreadable provider scan retains previous entries and shows a warning.
 - **Settings → Scan folders** accepts a Steam library root, its `steamapps` directory, or an Epic manifest directory. Choose a standalone executable through **Add game**.
-- Choose English or Slovenian, a light or dark theme, and a preset or custom accent. Library refresh can run on startup, every 15 minutes while Nexora is open, or on demand.
+- Choose English or Slovenian, a light or dark theme, and a preset or custom accent. Library refresh can run on startup, every 15 minutes while Revonilo Launcher is open, or on demand.
 - With **Minimize to system tray** enabled, minimizing or closing the window hides it. Double-click the tray icon to reopen it, or choose **Quit** from its menu.
 
 ## Development
@@ -89,6 +89,7 @@ tests/                     Manifest, executable, launch-target and database fixt
 build/                     Windows icon assets
 ```
 
-The renderer runs sandboxed with Node integration disabled. Native file dialogs select import paths. Launch IPC accepts a stored game ID. The main process constructs platform URLs from validated identifiers and starts manual executables without a command shell. Scans read manifests and artwork. Nexora writes its own data under its application profile.
+The renderer runs sandboxed with Node integration disabled. Native file dialogs select import paths. Launch IPC accepts a stored game ID. The main process constructs platform URLs from validated identifiers and starts manual executables without a command shell. Scans read manifests and artwork. Revonilo Launcher writes its own data under its application profile.
 
 Platform behavior and security references are available in the [Epic protocol documentation](https://dev.epicgames.com/docs/epic-games-store/protocol-activation), the [Steam browser protocol reference](https://developer.valvesoftware.com/wiki/Steam_browser_protocol), and the [Electron security guide](https://www.electronjs.org/docs/latest/tutorial/security).
+

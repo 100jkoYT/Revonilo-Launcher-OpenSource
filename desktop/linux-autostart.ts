@@ -23,5 +23,6 @@ export async function setLinuxAutostart(enabled: boolean, executable: string) {
   } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
   const escaped = executable.replace(/%/g, '%%').replace(/[\\"\x60$]/g, '\\$&')
   await mkdir(path.dirname(file), { recursive: true })
-  await writeFile(file, marker + '\n[Desktop Entry]\nType=Application\nName=Nexora Hub\nExec="' + escaped + '"\nTerminal=false\nX-GNOME-Autostart-enabled=true\n', { mode: 0o600 })
+  await writeFile(file, marker + '\n[Desktop Entry]\nType=Application\nName=Revonilo Launcher\nExec="' + escaped + '"\nTerminal=false\nX-GNOME-Autostart-enabled=true\n', { mode: 0o600 })
 }
+

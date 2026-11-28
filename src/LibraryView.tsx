@@ -239,7 +239,7 @@ export function LibraryView({
     : page === 'Favorites'
       ? ['No favorites yet', 'Use the heart on a game to keep it here.']
       : page === 'Recently played'
-        ? ['No recent games', 'Games you launch from Nexora appear here.']
+        ? ['No recent games', 'Games you launch from Revonilo Launcher appear here.']
         : page === 'Installed games'
           ? [
               'No installed games',
@@ -373,3 +373,4 @@ export function LibraryView({
     </section>
   )
 }
+

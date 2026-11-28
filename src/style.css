@@ -121,22 +121,10 @@ dd {
   padding-left: 15px;
   letter-spacing: 0.03em;
 }
-.title-mark {
+.titlebar .brand-mark {
   height: 9px;
   width: 12px;
-  background: var(--accent-text);
-  clip-path: polygon(
-    0 100%,
-    22% 0,
-    41% 0,
-    64% 59%,
-    77% 0,
-    100% 0,
-    78% 100%,
-    61% 100%,
-    38% 43%,
-    24% 100%
-  );
+  color: var(--accent-text);
 }
 .titlebar > div {
   height: 100%;
@@ -183,47 +171,25 @@ dd {
 }
 .brand > span:last-child {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 26px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: 0.03em;
   line-height: 1;
 }
 .brand-hub {
+  display: block;
   color: var(--muted);
   font-weight: 700;
-  margin-left: 4px;
+  font-size: 10px;
+  letter-spacing: .16em;
+  margin-top: 3px;
 }
 .brand-mark {
   display: inline-block;
   width: 34px;
   height: 32px;
-  position: relative;
   flex: none;
-  background: var(--accent);
-  clip-path: polygon(
-    0 93%,
-    21% 7%,
-    40% 7%,
-    69% 62%,
-    82% 7%,
-    100% 7%,
-    79% 93%,
-    60% 93%,
-    31% 38%,
-    18% 93%
-  );
-}
-.brand-mark i {
-  position: absolute;
-  inset: 0;
-  background: #c5a9ff;
-  clip-path: polygon(21% 7%, 40% 7%, 69% 62%, 60% 93%, 31% 38%);
-}
-.brand-mark b {
-  position: absolute;
-  inset: 0;
-  background: #a17af1;
-  clip-path: polygon(82% 7%, 100% 7%, 79% 93%, 60% 93%);
+  color: var(--accent);
 }
 .main-nav {
   overflow-y: auto;
@@ -1442,7 +1408,7 @@ option {
     gap: 6px;
   }
   .brand > span:last-child {
-    font-size: 23px;
+    font-size: 20px;
   }
   .nav-item {
     padding-inline: 8px;

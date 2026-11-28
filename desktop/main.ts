@@ -45,6 +45,7 @@ protocol.registerSchemesAsPrivileged([
     privileges: { standard: true, secure: true, supportFetchAPI: true },
   },
 ])
+// Keep the legacy app name for the existing user-data path and secure-storage identity.
 app.setName('Nexora Hub')
 let win: BrowserWindow | null = null
 let tray: Tray | null = null
@@ -116,10 +117,10 @@ function updateTray() {
     return
   }
   tray ??= new Tray(icon)
-  tray.setToolTip('Nexora Hub')
+  tray.setToolTip('Revonilo Launcher')
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: locale('Open Nexora Hub', 'Odpri Nexora Hub'), click: show },
+      { label: locale('Open Revonilo Launcher', 'Odpri Revonilo Launcher'), click: show },
       { label: locale('Quit', 'Izhod'), click: () => app.quit() },
     ]),
   )
@@ -176,7 +177,7 @@ function schedule() {
 }
 function report(error: unknown) {
   console.error(
-    'Nexora Hub:',
+    'Revonilo Launcher:',
     error instanceof Error ? error.message : 'operation failed',
   )
 }
@@ -444,7 +445,7 @@ function registerIPC() {
 }
 function createWindow() {
   win = new BrowserWindow({
-    title: 'Nexora Hub',
+    title: 'Revonilo Launcher',
     width: 1460,
     height: 930,
     minWidth: 780,
@@ -497,7 +498,7 @@ else {
     .then(async () => {
       ;({ autoUpdater } = await import('electron-updater'))
       app.setAppUserModelId('com.nexora.hub')
-      if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && ['basic_text', 'unknown'].includes(safeStorage.getSelectedStorageBackend()))) throw new Error('Secure storage is unavailable. Unlock or install a Linux Secret Service keyring or KWallet, then restart Nexora Hub.')
+      if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && ['basic_text', 'unknown'].includes(safeStorage.getSelectedStorageBackend()))) throw new Error('Secure storage is unavailable. Unlock or install a Linux Secret Service keyring or KWallet, then restart Revonilo Launcher.')
       const prefix = 'nexora-encrypted-v1:'
       library = new Library(path.join(app.getPath('userData'), 'library.sqlite'), {
         encrypt: value => prefix + safeStorage.encryptString(value).toString('base64'),
@@ -551,9 +552,10 @@ else {
     .catch((error) => {
       report(error)
       dialog.showErrorBox(
-        'Nexora Hub',
+        'Revonilo Launcher',
         'The local library could not be opened. ' + String(error),
       )
       app.quit()
     })
 }
+

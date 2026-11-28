@@ -1,9 +1,9 @@
 {
   "name": "nexora-hub",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "All your games. One launcher.",
-  "productName": "Nexora Hub",
-  "author": "Nexora Hub",
+  "productName": "Revonilo Launcher",
+  "author": "100jko",
   "license": "MIT",
   "private": true,
   "main": "out/desktop/main.js",
@@ -48,7 +48,7 @@
   },
   "build": {
     "appId": "com.nexora.hub",
-    "productName": "Nexora Hub",
+    "productName": "Revonilo Launcher",
     "directories": {
       "output": "release"
     },
@@ -71,7 +71,7 @@
     "publish": {
       "provider": "github",
       "owner": "100jkoYT",
-      "repo": "Nexora-Hub-OpenSource",
+      "repo": "Revonilo-Launcher",
       "releaseType": "release"
     },
     "updateManifest": {
@@ -83,9 +83,10 @@
       ],
       "category": "Game",
       "icon": "build/icon.png",
-      "artifactName": "Nexora-Hub-${version}-linux-${arch}.${ext}"
+      "artifactName": "Revonilo-Launcher-${version}-linux-${arch}.${ext}"
     },
     "win": {
+      "executableName": "Nexora Hub",
       "target": [
         "nsis"
       ],
@@ -99,6 +100,7 @@
       "allowElevation": false,
       "deleteAppDataOnUninstall": false
     },
-    "artifactName": "Nexora-Hub-${version}-${arch}-Setup.${ext}"
+    "artifactName": "Revonilo-Launcher-${version}-${arch}-Setup.${ext}"
   }
 }
+

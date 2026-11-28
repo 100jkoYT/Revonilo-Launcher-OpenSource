@@ -1,6 +1,8 @@
-# Developing Nexora Hub
+# Developing Revonilo Launcher
 
-Nexora Hub is a Windows x64 desktop application. Keep the source, installer identity, and user-data location compatible across updates. Keep changes scoped to the feature under development.
+Revonilo Launcher is a Windows and Linux x64 desktop application. Keep the source, installer identity, and user-data location compatible across updates. Keep changes scoped to the feature under development.
+
+The legacy `nexora-hub` package name, `com.nexora.hub` app ID, `Nexora Hub` user-data identity and Windows executable name are intentional compatibility identifiers. Do not rename them without an explicit migration and an upgrade test.
 
 ## Working in the repository
 
@@ -21,3 +23,4 @@ Nexora Hub is a Windows x64 desktop application. Keep the source, installer iden
 ## Verification
 
 Detection tests should use temporary fixture libraries and SQLite tests should use disposable databases. Include realistic malformed and partial manifests, repeated refreshes, missing install paths, and transaction rollback. For desktop smoke checks, use a separate Electron user-data directory. A harmless fixture executable can verify the manual import, launch, process exit, and duration flow. Document hardware, operating system, and client behavior that still require live verification.
+

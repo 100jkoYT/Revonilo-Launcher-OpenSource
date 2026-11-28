@@ -33,10 +33,11 @@ jobs:
       - name: Upload unsigned AppImage for testing
         uses: actions/upload-artifact@v4
         with:
-          name: nexora-linux-test-appimage
+          name: revonilo-linux-test-appimage
           path: |
             release/*.AppImage
             release/latest-linux.yml
           if-no-files-found: error
           retention-days: 14
+
 

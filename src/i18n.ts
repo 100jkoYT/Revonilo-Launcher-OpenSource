@@ -47,7 +47,7 @@ const sl = {
   'Compare prices': 'Primerjaj cene',
   'New update available': 'Na voljo je nova posodobitev',
   'The update is downloading. You can install it when it is ready.': 'Posodobitev se prenaša. Namestiš jo lahko, ko je pripravljena.',
-  'The update is ready. Restart Nexora Hub to install it.': 'Posodobitev je pripravljena. Za namestitev znova zaženi Nexora Hub.',
+  'The update is ready. Restart Revonilo Launcher to install it.': 'Posodobitev je pripravljena. Za namestitev znova zaženi Revonilo Launcher.',
   'Update now': 'Posodobi zdaj',
   'Later': 'Pozneje',
   'You can install this update later in About → Updates.': 'Posodobitev lahko pozneje namestiš v O aplikaciji → Posodobitve.',
@@ -60,7 +60,7 @@ const sl = {
   'Remove this manually added game from your library?': 'Odstranim ročno dodano igro iz knjižnice?',
   'Remove': 'Odstrani',
   'Cancel': 'Prekliči',
-  'Epic playtime tracked by Nexora': 'Čas igranja Epic, izmerjen v Nexori',
+  'Epic playtime tracked by Revonilo Launcher': 'Čas igranja Epic, izmerjen v Revonilo Launcherju',
   'Reset artwork': 'Ponastavi naslovnico',
   'Achievements': 'Dosežki',
   'Achievements are unavailable for this game.': 'Dosežki za to igro niso na voljo.',
@@ -69,7 +69,7 @@ const sl = {
   'Players unlocked': 'igralcev je odklenilo',
   'Steam playtime': 'Čas igranja v Steamu',
   'Total known playtime': 'Skupni znani čas igranja',
-  'Includes Steam and games tracked by Nexora.': 'Vključuje Steam in igre, ki jih spremlja Nexora.',
+  'Includes Steam and games tracked by Revonilo Launcher.': 'Vključuje Steam in igre, ki jih spremlja Revonilo Launcher.',
   'Previously played on Steam': 'Prej igrano v Steamu',
   'Available games depend on the data saved by each platform. Steam history may include games you no longer own.': 'Prikazane igre so odvisne od podatkov, ki jih shrani posamezna platforma. Steamova zgodovina lahko vključuje igre, ki jih nimaš več.',
   'This game could not be closed. Exit it from the game window.': 'Igre ni bilo mogoče zapreti. Zapri jo v oknu igre.',
@@ -153,8 +153,8 @@ const sl = {
   'Use the heart on a game to keep it here.':
     'S klikom na srce pri igri jo shraniš med priljubljene.',
   'No recent games': 'Ni nedavno igranih iger',
-  'Games you launch from Nexora appear here.':
-    'Tu se prikažejo igre, ki jih zaženeš iz Nexore.',
+  'Games you launch from Revonilo Launcher appear here.':
+    'Tu se prikažejo igre, ki jih zaženeš prek Revonilo Launcherja.',
   'No installed games': 'Ni nameščenih iger',
   'Refresh to find games installed on this PC.':
     'Osveži knjižnico, da poiščeš nameščene igre.',
@@ -173,8 +173,8 @@ const sl = {
   Platform: 'Platforma',
   Status: 'Stanje',
   'Game sources': 'Viri iger',
-  'Nexora reads installed games from local manifests. Your platform client handles sign-in and launching.':
-    'Nexora prebere nameščene igre iz lokalnih manifestov. Za prijavo in zagon poskrbi odjemalec platforme.',
+  'Revonilo Launcher reads installed games from local manifests. Your platform client handles sign-in and launching.':
+    'Revonilo Launcher prebere nameščene igre iz lokalnih manifestov. Za prijavo in zagon poskrbi odjemalec platforme.',
   'Available integrations': 'Razpoložljive povezave',
   'Coming soon': 'V pripravi',
   'Local manifests': 'Lokalni manifesti',
@@ -194,8 +194,8 @@ const sl = {
   Desktop: 'Namizje',
   'Start with Windows': 'Zaženi ob prijavi v Windows',
   'Minimize to system tray': 'Skrij v območje za obvestila',
-  'Keep Nexora running when the window is minimized or closed.':
-    'Nexora ostane zagnana, ko pomanjšaš ali zapreš okno.',
+  'Keep Revonilo Launcher running when the window is minimized or closed.':
+    'Revonilo Launcher ostane zagnan, ko pomanjšaš ali zapreš okno.',
   'Library refresh': 'Osveževanje knjižnice',
   'At startup': 'Ob zagonu',
   'Every 15 minutes': 'Vsakih 15 minut',
@@ -212,8 +212,8 @@ const sl = {
   'Windows x64': 'Windows x64',
   'Loading your library…': 'Nalaganje knjižnice …',
   'Connection unavailable': 'Povezava ni na voljo',
-  'Open Nexora Hub in its desktop window to access your local games.':
-    'Za dostop do lokalnih iger odpri namizno aplikacijo Nexora Hub.',
+  'Open Revonilo Launcher in its desktop window to access your local games.':
+    'Za dostop do lokalnih iger odpri namizno aplikacijo Revonilo Launcher.',
   Retry: 'Poskusi znova',
   'Some manifests could not be read. Previous entries were kept.':
     'Nekaterih manifestov ni bilo mogoče prebrati. Prejšnji vnosi so ohranjeni.',
@@ -241,3 +241,4 @@ export const translator =
   (language: Language): Translate =>
   (key) =>
     language === 'sl' ? sl[key] : key
+

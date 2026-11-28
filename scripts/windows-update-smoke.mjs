@@ -15,6 +15,8 @@ const expected = require('../package.json').version
 const profile = mkdtempSync(path.join(tmpdir(), 'nexora-update-'))
 const db = new DatabaseSync(path.join(profile, 'library.sqlite'))
 db.exec('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+db.exec('CREATE TABLE games (id TEXT PRIMARY KEY, platform TEXT NOT NULL, title TEXT NOT NULL, location TEXT NOT NULL, target TEXT NOT NULL, installed INTEGER NOT NULL, size INTEGER NOT NULL, lastPlayed INTEGER NOT NULL DEFAULT 0, cover TEXT, hero TEXT, customCover TEXT, favorite INTEGER NOT NULL DEFAULT 0, seconds INTEGER NOT NULL DEFAULT 0)')
+db.prepare('INSERT INTO games(id,platform,title,location,target,installed,size,favorite,seconds) VALUES(?,?,?,?,?,?,?,?,?)').run('manual:fixture', 'manual', 'Fixture Game', 'C:\\Fixture', 'C:\\Fixture\\game.exe', 1, 0, 1, 1234)
 const setting = db.prepare('INSERT INTO meta VALUES (?, ?)')
 setting.run('backgroundDefaultsV1', 'true')
 setting.run('tray', 'false')
@@ -86,7 +88,11 @@ async function main() {
     assert.equal(snapshot.version, expected)
     assert.equal(snapshot.settings.theme, 'light')
     assert.equal(snapshot.settings.language, 'sl')
-    console.log(`Updated to ${expected}; preferences survived installation.`)
+    assert.equal(snapshot.games[0]?.title, 'Fixture Game')
+    assert.equal(snapshot.games[0]?.favorite, true)
+    assert.equal(snapshot.games[0]?.seconds, 1234)
+    assert.equal(await second.page.title(), 'Revonilo Launcher')
+    console.log(`Updated to ${expected}; preferences and library survived installation.`)
   } finally { second.child.kill(); await second.browser.close().catch(() => {}) }
 }
 main().catch(error => {
