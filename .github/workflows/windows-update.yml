@@ -25,4 +25,5 @@ jobs:
           $installer = Start-Process -FilePath "$env:RUNNER_TEMP\nexora-old.exe" -ArgumentList '/S' -PassThru -Wait
           if ($installer.ExitCode -ne 0) { throw "Installer failed: $($installer.ExitCode)" }
       - name: Verify update and retained settings
+        timeout-minutes: 8
         run: node scripts/windows-update-smoke.mjs

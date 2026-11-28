@@ -65,7 +65,11 @@ async function main() {
   }
   assert.equal(status, 'ready', 'Update did not finish downloading')
   // Restarting the application may close CDP before the IPC call resolves.
-  await first.page.evaluate(() => window.hub.installUpdate()).catch(() => {})
+  await Promise.race([
+    first.page.evaluate(() => window.hub.installUpdate()).catch(() => {}),
+    wait(10000),
+  ])
+  console.log('Update requested; waiting for installer')
   for (let i = 0; i < 240 && installedVersion() !== expected; i++) await wait(1000)
   assert.equal(installedVersion(), expected, 'New version was not installed')
   await first.browser.close().catch(() => {})
