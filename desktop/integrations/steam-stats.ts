@@ -37,7 +37,8 @@ export function parseAchievements(input: unknown): AchievementData | null {
     if (!Array.isArray(list)) continue
     for (const item of list.slice(0, 10000)) {
       if (!item || typeof item.strID !== 'string' || typeof item.strName !== 'string') continue
-      const percentage = Number(item.flAchieved)
+      const percentage = typeof item.flAchieved === 'number' || (typeof item.flAchieved === 'string' && item.flAchieved.trim() !== '')
+        ? Number(item.flAchieved) : NaN
       items.set(item.strID, {
         id: item.strID.slice(0, 256), name: item.strName.slice(0, 256),
         description: typeof item.strDescription === 'string' ? item.strDescription.slice(0, 1000) : '',

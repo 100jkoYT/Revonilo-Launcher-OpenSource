@@ -11,3 +11,9 @@ test('Steam cached achievements retain progress and deduplicate achievement deta
   assert.equal(result?.items[0].percent, 12.5)
   assert.equal(parseAchievements([['achievements', { data: { nTotal: 1, nAchieved: 2 } }]]), null)
 })
+
+test('missing achievement percentages are not reported as zero', () => {
+  const items = [null, undefined, '', '12.5', 0].map((value, index) => ({ strID: String(index), strName: `Item ${index}`, flAchieved: value }))
+  const result = parseAchievements([['achievements', { data: { nTotal: 5, nAchieved: 0, vecHighlight: items } }]])
+  assert.deepEqual(result?.items.map(item => item.percent), [null, null, null, 12.5, 0])
+})
