@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { mkdtempSync } from 'node:fs'
+import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -62,7 +62,19 @@ async function main() {
   const first = await launch()
   await first.page.evaluate(async () => { await window.hub.preference('theme', 'light'); await window.hub.preference('language', 'sl') })
   if (process.env.REVONILO_TEST_CANDIDATE === 'true') {
-    // The runner is disposable; terminate the old app without invoking its updater.
+    // A clean exit flushes Chromium's encryption key before testing the upgrade.
+    await wait(5000)
+    const oldUpdate = (await first.page.evaluate(() => window.hub.snapshot())).update
+    await Promise.race([first.page.evaluate(() => window.hub.window('close')).catch(() => {}), wait(5000)])
+    for (let i = 0; i < 100 && first.child.exitCode === null; i++) await wait(100)
+    if (first.child.exitCode === null) throw new Error('Old application did not close cleanly')
+    console.log('Chromium profile state exists:', existsSync(path.join(profile, 'Local State')))
+    if (oldUpdate === 'ready') {
+      for (let i = 0; i < 60 && installedVersion() === '0.1.4-alpha.0'; i++) await wait(1000)
+      if (installedVersion() === '0.1.4-alpha.0') throw new Error('Previous update did not finish')
+    }
+    await wait(3000)
+    // The runner is disposable; stop an application reopened by the older updater.
     spawnSync('taskkill.exe', ['/F', '/IM', 'Nexora Hub.exe', '/T'], { stdio: 'ignore' })
     await wait(1500)
     const setup = path.resolve('release', `Revonilo-Launcher-${expected}-x64-Setup.exe`)
