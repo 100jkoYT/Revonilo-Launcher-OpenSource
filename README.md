@@ -2,6 +2,8 @@
 
 **All your games. One launcher.** Nexora Hub is a local game launcher for Windows 10, Windows 11, and Linux x64. It uses Electron, React, strict TypeScript, Vite, Tailwind CSS, Lucide icons, and SQLite.
 
+The source code is available under the [MIT License](LICENSE).
+
 ## Linux
 
 On Linux, Nexora detects installed Steam games from the standard Steam, XDG and Flatpak Steam library locations and can open them through Steam, including titles configured with Proton. It can import and run local executable ELF files and AppImages. A desktop environment with an unlocked Secret Service keyring or KWallet is required for protected library fields. Linux profile data is stored under the user's Electron configuration directory and is tied to the keyring that encrypted it.
@@ -35,6 +37,7 @@ Library titles, paths, artwork references, and settings are protected with Windo
 
 - Nexora stores favorites, settings, discovery results, launch history, and measured playtime in `%APPDATA%/Nexora Hub/library.sqlite`. Custom covers live in the adjacent `artwork` folder. Built-in artwork and fonts work offline.
 - Steam's last-played timestamp and successful Nexora launch requests populate **Recently played**. A platform handoff records a launch request. Runtime measurement applies to directly launched manual processes while Nexora is open. A bootstrapper that exits after starting another process will have a short measured session.
+- Steam playtime and achievement details come from the most recently used Steam account's local cache and may be unavailable or incomplete. Epic playtime only includes processes Nexora could track while it was running; it is not the account's total Epic playtime. Achievement data from Epic and manual games is unavailable.
 - A completed scan marks disappeared installations unavailable and retains their history. A partially unreadable provider scan retains previous entries and shows a warning.
 - **Settings → Scan folders** accepts a Steam library root, its `steamapps` directory, or an Epic manifest directory. Choose a standalone executable through **Add game**.
 - Choose English or Slovenian, a light or dark theme, and a preset or custom accent. Library refresh can run on startup, every 15 minutes while Nexora is open, or on demand.
@@ -44,7 +47,7 @@ Library titles, paths, artwork references, and settings are protected with Windo
 
 ### Automatic updates
 
-Installed Windows builds and Linux AppImage builds check GitHub Releases on startup and every six hours. An update downloads in the background and can be installed from the update dialog or later in About. The updater verifies a signed manifest with its embedded Ed25519 public key and checks the downloaded file's hash. The Windows installer is not Authenticode-signed and Windows may display a warning.
+Installed Windows builds and Linux AppImage builds check GitHub Releases on startup and every six hours. An update downloads in the background and can be installed from the update dialog or later in About; selecting Later leaves installation for the user to start. The updater verifies a signed manifest with its embedded Ed25519 public key and checks the downloaded file's hash. The Windows installer is not Authenticode-signed and Windows may display a warning.
 
 To prepare a new Windows release, increase the version in `package.json` and the lockfile, run the required checks, and run `npm run dist`. The command requires the original update signing private key at `.tools/nexora-update-private.pem`, or a path supplied through `NEXORA_UPDATE_SIGN_KEY_FILE`. Keep the private key confidential and backed up outside this repository. Never commit or publish it. Publish the generated installer and `latest.yml` to a new GitHub release. Linux AppImage releases require a Linux build host, the same signing key supplied through `ELECTRON_BUILDER_UPDATE_SIGN_KEY_FILE`, and the generated `latest-linux.yml`. Portable Linux tar archives do not update themselves. See the [electron-builder update guide](https://www.electron.build/docs/features/auto-update/) and [signed manifest guide](https://www.electron.build/docs/features/signed-update-manifests/).
 

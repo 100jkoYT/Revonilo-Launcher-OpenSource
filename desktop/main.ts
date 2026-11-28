@@ -83,7 +83,7 @@ function configureUpdates() {
   autoUpdater.updateManifestPublicKey = readFileSync(path.join(__dirname, '../../build/update-public-key.pem'), 'utf8')
   updateEnabled = true
   autoUpdater.autoDownload = true
-  autoUpdater.autoInstallEvent = 'onQuit'
+  autoUpdater.autoInstallEvent = 'manual'
   autoUpdater.allowPrerelease = true
   autoUpdater.channel = 'alpha'
   autoUpdater.crossOriginHeaders = () => []

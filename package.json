@@ -4,6 +4,7 @@
   "description": "All your games. One launcher.",
   "productName": "Nexora Hub",
   "author": "Nexora Hub",
+  "license": "MIT",
   "private": true,
   "main": "out/desktop/main.js",
   "engines": {

@@ -137,6 +137,7 @@ export function GameDetails({
         </dl>
         <section className="achievement-section">
           <h3>{t('Achievements')}{achievements && <span> {achievements.unlocked} / {achievements.total}</span>}</h3>
+          {achievements && <p>{t('Steam achievement details come from the local cache and may be incomplete.')}</p>}
           {loadingAchievements ? <p>{t('Loading your library…')}</p> : !achievements ? <p>{t('Achievements are unavailable for this game.')}</p> : achievements.items.map(item => <div className="achievement-row" key={item.id}>
             <div><strong>{item.name}</strong><p>{item.description}</p></div>
             <span>{t(item.unlocked ? 'Unlocked' : 'Locked')}{item.percent !== null && <> · {new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(item.percent)}% {t('Players unlocked')}</>}</span>
@@ -329,7 +330,7 @@ export function Integrations({
       <h1>{t('Integrations')}</h1>
       <p className="intro">
         {t(
-          data.os === 'linux' ? 'Steam is detected locally on Linux. Other platform integrations are available on Windows.' : 'Nexora reads installed games from local manifests. Your platform client handles sign-in and launching.',
+          data.os === 'linux' ? 'Steam is detected locally on Linux. Epic integration is available on Windows; other integrations are coming soon.' : 'Nexora reads installed games from local manifests. Your platform client handles sign-in and launching.',
         )}
       </p>
       <h3 className="group-title">{t('Available integrations')}</h3>
