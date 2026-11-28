@@ -53,7 +53,10 @@ async function start() {
   return { child, browser, page }
 }
 async function stop(session) {
-  await session.page.evaluate(() => window.hub.window('close'))
+  // Closing the window can disconnect CDP before the IPC promise resolves.
+  await session.page.evaluate(() => window.hub.window('close')).catch(error => {
+    if (!session.page.isClosed()) throw error
+  })
   for (let i = 0; i < 100 && session.child.exitCode === null; i++) await wait(100)
   if (session.child.exitCode === null) { session.child.kill(); throw new Error('Application did not exit') }
   await session.browser.close().catch(() => {})
