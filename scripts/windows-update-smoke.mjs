@@ -59,21 +59,30 @@ async function main() {
   assert.equal(installedVersion(), '0.1.4-alpha.0')
   const first = await launch()
   await first.page.evaluate(async () => { await window.hub.preference('theme', 'light'); await window.hub.preference('language', 'sl') })
-  let status = ''
-  for (let attempt = 0; attempt < 180; attempt++) {
-    const next = (await first.page.evaluate(() => window.hub.snapshot())).update
-    if (next !== status) console.log('Updater status:', next)
-    status = next
-    if (status === 'ready') break
-    if (status === 'error' || status === 'unconfigured') throw new Error(`Updater status: ${status}`)
-    await wait(1000)
+  if (process.env.REVONILO_TEST_CANDIDATE === 'true') {
+    // The runner is disposable; terminate the old app without invoking its updater.
+    spawnSync('taskkill.exe', ['/F', '/IM', 'Nexora Hub.exe', '/T'], { stdio: 'ignore' })
+    await wait(1500)
+    const setup = path.join(process.env.RUNNER_TEMP, 'revonilo-candidate', `Revonilo-Launcher-${expected}-x64-Setup.exe`)
+    const result = spawnSync(setup, ['/S'], { windowsHide: true, timeout: 120000 })
+    if (result.error || result.status !== 0) throw new Error(`Candidate installer failed: ${result.error || result.status}`)
+  } else {
+    let status = ''
+    for (let attempt = 0; attempt < 180; attempt++) {
+      const next = (await first.page.evaluate(() => window.hub.snapshot())).update
+      if (next !== status) console.log('Updater status:', next)
+      status = next
+      if (status === 'ready') break
+      if (status === 'error' || status === 'unconfigured') throw new Error(`Updater status: ${status}`)
+      await wait(1000)
+    }
+    assert.equal(status, 'ready', 'Update did not finish downloading')
+    // Restarting the application may close CDP before the IPC call resolves.
+    await Promise.race([
+      first.page.evaluate(() => window.hub.installUpdate()).catch(() => {}),
+      wait(10000),
+    ])
   }
-  assert.equal(status, 'ready', 'Update did not finish downloading')
-  // Restarting the application may close CDP before the IPC call resolves.
-  await Promise.race([
-    first.page.evaluate(() => window.hub.installUpdate()).catch(() => {}),
-    wait(10000),
-  ])
   console.log('Update requested; waiting for installer')
   for (let i = 0; i < 60 && installedVersion() !== expected; i++) await wait(1000)
   if (installedVersion() !== expected) console.error('Application output:', first.output())

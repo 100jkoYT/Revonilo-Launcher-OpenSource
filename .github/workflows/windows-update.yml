@@ -2,6 +2,11 @@ name: Windows update installation test
 
 on:
   workflow_dispatch:
+    inputs:
+      candidate:
+        description: Test a draft installer directly before publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,7 +29,14 @@ jobs:
           Invoke-WebRequest -Uri 'https://github.com/100jkoYT/Revonilo-Launcher/releases/download/v0.1.4-alpha.0/Nexora-Hub-0.1.4-alpha.0-x64-Setup.exe' -OutFile "$env:RUNNER_TEMP\nexora-old.exe"
           $installer = Start-Process -FilePath "$env:RUNNER_TEMP\nexora-old.exe" -ArgumentList '/S' -PassThru -Wait
           if ($installer.ExitCode -ne 0) { throw "Installer failed: $($installer.ExitCode)" }
+      - name: Download draft installer
+        if: ${{ inputs.candidate }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release download v1.0.3 --repo 100jkoYT/Revonilo-Launcher --pattern 'Revonilo-Launcher-1.0.3-x64-Setup.exe' --dir "$env:RUNNER_TEMP\revonilo-candidate"
       - name: Verify update and retained settings
         timeout-minutes: 8
+        env:
+          REVONILO_TEST_CANDIDATE: ${{ inputs.candidate }}
         run: node scripts/windows-update-smoke.mjs
 
