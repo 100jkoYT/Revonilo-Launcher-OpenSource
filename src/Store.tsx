@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowUpRight, LoaderCircle, Search, ShoppingBag, SlidersHorizontal, Sparkles, Tag } from 'lucide-react'
-import type { HubAPI, StoreComparison, StoreDeals, StoreGame } from '../shared/contracts'
+import type { HubAPI, StoreComparison, StoreDeals, StoreGame, WishlistItem } from '../shared/contracts'
 import type { Translate } from './i18n'
 
-export function Store({ api, t, lang }: { api: HubAPI; t: Translate; lang: string }) {
+export function Store({ api, t, lang, wishlist, toggleWishlist, initialGame }: { api: HubAPI; t: Translate; lang: string; wishlist: WishlistItem[]; toggleWishlist: (game: StoreGame, saved: boolean) => void; initialGame: StoreGame | null }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<StoreGame[]>([])
   const [comparison, setComparison] = useState<StoreComparison | null>(null)
@@ -44,6 +44,10 @@ export function Store({ api, t, lang }: { api: HubAPI; t: Translate; lang: strin
     catch { if (serial.current === token) setError(true) }
     finally { if (serial.current === token) setLoading(null) }
   }
+  useEffect(() => {
+    if (initialGame) void select(initialGame)
+    // A requested game is selected once when this Store page opens.
+  }, [initialGame])
   const buy = async (offerId: string) => {
     if (!comparison || opening) return
     setOpening(offerId); setError(false)
@@ -63,7 +67,9 @@ export function Store({ api, t, lang }: { api: HubAPI; t: Translate; lang: strin
     {!loading && comparison && <div className="store-details">
       <button className="store-back" onClick={() => { ++serial.current; setComparison(null); setError(false) }}><ArrowLeft size={15}/> {t('Back to results')}</button>
       <div className="store-game-head">{comparison.game.image ? <img src={comparison.game.image} alt=""/> : <span className="store-art-placeholder"><ShoppingBag size={26}/></span>}<div><span className="store-eyebrow">{t('PRICE COMPARISON')}</span><h2>{comparison.game.title}</h2><p>{t('Only participating stores with available offers are shown.')}</p></div></div>
-      {comparison.offers.length > 0 && <div className="store-best-summary"><div><span>{t('Best listed price')}</span><strong>{price(comparison.offers[0].price)}</strong><small>{t('from')} {comparison.offers[0].store}</small></div><div><span>{t('Stores compared')}</span><strong>{comparison.offers.length}</strong><small>{t('Available offers')}</small></div><button className="secondary-btn" onClick={() => void select(comparison.game)}>{t('Refresh prices')}</button></div>}
+      <button className="secondary-btn store-wishlist-button" onClick={() => toggleWishlist(comparison.game, wishlist.some(item => item.game.id === comparison.game.id))}><Tag size={15}/> {t(wishlist.some(item => item.game.id === comparison.game.id) ? 'Remove from wishlist' : 'Add to wishlist')}</button>
+      {comparison.offers.length > 0 && <div className="store-best-summary"><div><span>{t('Best listed price')}</span><strong>{price(comparison.offers[0].price)}</strong><small>{t('from')} {comparison.offers[0].store}</small></div><div><span>{t('Stores compared')}</span><strong>{comparison.offers.length}</strong><small>{t('Available offers')}</small></div>{comparison.historicalLow != null && <div><span>{t('Historical low')}</span><strong>{price(comparison.historicalLow)}</strong><small>{comparison.historicalAt ? new Date(comparison.historicalAt).toLocaleDateString(lang) : t('Date unavailable')}</small></div>}<button className="secondary-btn" onClick={() => void select(comparison.game)}>{t('Refresh prices')}</button></div>}
+      {comparison.historicalLow != null && <p className="store-sample-note">{t('Historical low reported by CheapShark; it may not be available now.')}</p>}
       <div className="store-offers-head"><h3>{t('Available offers')}</h3><span>{t('Checked')} {new Date(comparison.fetchedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</span></div>
       {comparison.offers.length === 0 ? <div className="store-state"><Tag/><p>{t('No offers are currently available from this provider.')}</p></div> : <div className="store-offers">{comparison.offers.map(offer => <div className="store-offer" key={offer.id}>
         <span className="store-offer-icon"><ShoppingBag size={18}/></span><div className="store-offer-name"><strong>{offer.store}</strong><small>{t('Opens the store in your browser')}</small></div>

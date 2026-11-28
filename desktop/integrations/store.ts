@@ -73,7 +73,9 @@ export function parseStoreOffers(id: string, input: unknown, stores: unknown, no
     offers.push({ id, store, price, retail, discount: retail > price && retail > 0 ? Math.round((retail - price) / retail * 100) : 0 })
   }
   offers.sort((a, b) => a.price - b.price || a.store.localeCompare(b.store))
-  return { game: { id, title, steamId: steamId(info.steamAppID), image: imageUrl(info.thumb) }, offers, fetchedAt: now }
+  const history = record(result.cheapestPriceEver)
+  const historyDate = typeof history.date === 'number' && Number.isSafeInteger(history.date) && history.date > 0 && history.date <= Math.floor(now / 1000) ? history.date * 1000 : null
+  return { game: { id, title, steamId: steamId(info.steamAppID), image: imageUrl(info.thumb) }, offers, fetchedAt: now, historicalLow: money(history.price), historicalAt: historyDate }
 }
 export function parseFeaturedDeals(input: unknown, stores: unknown, now = Date.now()): StoreDeals {
   if (!Array.isArray(input)) throw new Error('store-response')
@@ -115,19 +117,31 @@ export async function searchStore(input: unknown): Promise<StoreGame[]> {
   const query = validStoreQuery(input)
   return parseStoreSearch(await request('games', { title: query, limit: '20' }))
 }
+let storeList: { value: unknown; expires: number } | null = null
+let storeListRequest: Promise<unknown> | null = null
+function getStores(): Promise<unknown> {
+  if (storeList && Date.now() < storeList.expires) return Promise.resolve(storeList.value)
+  if (storeListRequest) return storeListRequest
+  storeListRequest = request('stores').then(value => {
+    activeStores(value)
+    storeList = { value, expires: Date.now() + 10 * 60 * 1000 }
+    return value
+  }).finally(() => { storeListRequest = null })
+  return storeListRequest
+}
 let featuredCache: StoreDeals | null = null
 let featuredRequest: Promise<StoreDeals> | null = null
 export function featuredStoreDeals(): Promise<StoreDeals> {
   if (featuredCache && Date.now() - featuredCache.fetchedAt < 10 * 60 * 1000) return Promise.resolve(featuredCache)
   if (featuredRequest) return featuredRequest
-  featuredRequest = Promise.all([request('deals', { sortBy: 'Deal Rating', onSale: '1', pageSize: '60' }), request('stores')])
+  featuredRequest = Promise.all([request('deals', { sortBy: 'Deal Rating', onSale: '1', pageSize: '60' }), getStores()])
     .then(([deals, stores]) => { featuredCache = parseFeaturedDeals(deals, stores); return featuredCache })
     .finally(() => { featuredRequest = null })
   return featuredRequest
 }
 export async function storeOffers(input: unknown): Promise<StoreComparison> {
   const id = validStoreGameId(input)
-  const [details, stores] = await Promise.all([request('games', { id }), request('stores')])
+  const [details, stores] = await Promise.all([request('games', { id }), getStores()])
   return parseStoreOffers(id, details, stores)
 }
 export function storeOfferTarget(comparison: StoreComparison, input: unknown): string {

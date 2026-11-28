@@ -7,6 +7,9 @@ import {
   type Preference,
   type Transfer,
   type SessionState,
+  type StoreGame,
+  type WishlistItem,
+  type GameCollection,
 } from '../shared/contracts'
 
 type Row = Omit<Entry, 'installed'> & {
@@ -121,6 +124,85 @@ export class Library {
   }
   directories(paths: string[]) {
     this.save('directories', paths)
+  }
+  wishlist(): WishlistItem[] {
+    const value = this.setting('wishlistV1')
+    return Array.isArray(value) ? value as WishlistItem[] : []
+  }
+  wishlistAdd(game: StoreGame) {
+    if (!/^\d{1,12}$/.test(game.id) || !game.title || game.title.length > 200) throw new Error('invalid-store-game')
+    const items = this.wishlist()
+    if (items.some(item => item.game.id === game.id)) return
+    if (items.length >= 25) throw new Error('wishlist-limit')
+    items.push({ game, targetPrice: null, lastPrice: null, lastChecked: null, alerted: false })
+    this.save('wishlistV1', items)
+  }
+  wishlistRemove(id: string) {
+    this.save('wishlistV1', this.wishlist().filter(item => item.game.id !== id))
+  }
+  wishlistTarget(id: string, value: unknown) {
+    if (value !== null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100000 || Math.abs(value * 100 - Math.round(value * 100)) > 0.000001)) throw new Error('invalid-target-price')
+    const items = this.wishlist()
+    const item = items.find(entry => entry.game.id === id)
+    if (!item) throw new Error('unknown-wishlist-game')
+    item.targetPrice = value as number | null
+    item.alerted = false
+    this.save('wishlistV1', items)
+  }
+  wishlistPrice(id: string, price: number | null, checkedAt: number, canNotify: boolean): boolean {
+    if (price !== null && (!Number.isFinite(price) || price < 0 || price > 1000000)) throw new Error('invalid-price')
+    const items = this.wishlist()
+    const item = items.find(entry => entry.game.id === id)
+    if (!item) return false
+    item.lastPrice = price
+    item.lastChecked = checkedAt
+    if (price !== null && item.targetPrice !== null && price > item.targetPrice) item.alerted = false
+    const alert = canNotify && price !== null && item.targetPrice !== null && price <= item.targetPrice && !item.alerted
+    if (alert) item.alerted = true
+    this.save('wishlistV1', items)
+    return alert
+  }
+  collections(): GameCollection[] {
+    const value = this.setting('collectionsV1')
+    return Array.isArray(value) ? value as GameCollection[] : []
+  }
+  notes(): Record<string, string> {
+    const value = this.setting('notesV1')
+    return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, string> : {}
+  }
+  setNote(id: string, input: unknown) {
+    this.entry(id)
+    if (typeof input !== 'string' || input.length > 2000) throw new Error('invalid-note')
+    const notes = this.notes()
+    if (input.trim()) {
+      if (!Object.hasOwn(notes, id) && Object.keys(notes).length >= 1000) throw new Error('note-limit')
+      notes[id] = input
+    } else delete notes[id]
+    this.save('notesV1', notes)
+  }
+  collectionCreate(id: string, input: unknown) {
+    if (!/^[0-9a-f-]{36}$/i.test(id) || typeof input !== 'string') throw new Error('invalid-collection')
+    const name = input.trim()
+    if (!name || name.length > 50 || [...name].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) throw new Error('invalid-collection')
+    const items = this.collections()
+    if (items.length >= 30 || items.some(item => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new Error('invalid-collection')
+    items.push({ id, name, gameIds: [] })
+    this.save('collectionsV1', items)
+  }
+  collectionDelete(id: string) {
+    this.save('collectionsV1', this.collections().filter(item => item.id !== id))
+  }
+  collectionGame(id: string, gameId: string, included: boolean) {
+    if (included) this.entry(gameId)
+    const items = this.collections()
+    const collection = items.find(item => item.id === id)
+    if (!collection) throw new Error('invalid-collection')
+    collection.gameIds = collection.gameIds.filter(value => value !== gameId)
+    if (included) {
+      if (collection.gameIds.length >= 5000) throw new Error('collection-limit')
+      collection.gameIds.push(gameId)
+    }
+    this.save('collectionsV1', items)
   }
   get lastScan() {
     return Number(this.setting('lastScan') ?? 0)

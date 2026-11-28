@@ -33,6 +33,10 @@ Steam and Epic remain responsible for authentication, licensing, parental contro
 
 **Store** shows a selection of discounted PC games, lets users filter those offers, and searches CheapShark for participating sellers to compare their reported USD prices. Featured deal cards are a sample, not necessarily the cheapest available offer; select a game for the full comparison available from the provider. It sends the search term to CheapShark and may load Steam-hosted artwork. Prices and availability can vary by region and may be stale; confirm them with the seller. It does not cover every store. Offers open CheapShark's required deal redirect in a browser. Purchases, age restrictions, accounts and payments remain with the store.
 
+From a Store comparison, add up to 25 games to **Wishlist** and optionally set a USD target price. While the application is running, it checks saved games after startup and approximately every six hours; **Check prices** also runs a check on demand. When an available offer reaches a target, it requests one system notification until the price rises above the target or the target is changed. Operating-system notification settings may suppress notifications; checks do not run while the application is closed. The historical low is a single value reported by CheapShark, not a complete price-history graph.
+
+**Collections** groups library games without moving or modifying them. Game details can also contain personal notes. Wishlist entries, collections and notes are stored locally in the protected application database and survive library refreshes.
+
 Steam can include tools, demos, and applications alongside games. The launcher excludes Steamworks Common Redistributables. **Downloads** shows active, paused, or staging Steam transfers reported at the last refresh. Transfer controls and Epic download progress live in the platform clients.
 
 ## Library data and settings

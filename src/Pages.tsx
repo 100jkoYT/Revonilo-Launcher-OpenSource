@@ -35,6 +35,8 @@ export function GameDetails({
   loadAchievements,
   remove,
   lang,
+  note,
+  saveNote,
 }: {
   game: Game
   close: () => void
@@ -48,7 +50,10 @@ export function GameDetails({
   loadAchievements: (id: string) => Promise<AchievementData | null>
   remove: () => void
   lang: string
+  note: string
+  saveNote: (value: string) => void
 }) {
+  const [noteDraft, setNoteDraft] = useState(note)
   const [achievements, setAchievements] = useState<AchievementData | null>(null)
   const [loadingAchievements, setLoadingAchievements] = useState(true)
   const [confirmRemove, setConfirmRemove] = useState(false)
@@ -143,6 +148,7 @@ export function GameDetails({
             <span>{t(item.unlocked ? 'Unlocked' : 'Locked')}{item.percent !== null && <> · {new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(item.percent)}% {t('Players unlocked')}</>}</span>
           </div>)}
         </section>
+        <section className="game-note"><label htmlFor="game-note">{t('Personal notes')}</label><p>{t('Notes are stored locally for this game.')}</p><textarea id="game-note" value={noteDraft} maxLength={2000} onChange={event => setNoteDraft(event.target.value)} placeholder={t('Add a note about this game…')}/><button className="secondary-btn" disabled={noteDraft === note} onClick={() => saveNote(noteDraft)}>{t('Save note')}</button></section>
         <div className="location">
           <HardDrive size={17} />
           <div>

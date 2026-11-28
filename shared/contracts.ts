@@ -61,13 +61,18 @@ export interface Snapshot {
   scanning: boolean
   update: UpdateStatus
   totalSeconds: number
+  wishlist: WishlistItem[]
+  collections: GameCollection[]
+  notes: Record<string, string>
 }
 export type UpdateStatus = 'unconfigured' | 'checking' | 'current' | 'downloading' | 'ready' | 'error'
 export interface StoreGame { id: string; title: string; steamId: string | null; image: string | null }
 export interface StoreOffer { id: string; store: string; price: number; retail: number; discount: number }
-export interface StoreComparison { game: StoreGame; offers: StoreOffer[]; fetchedAt: number }
+export interface StoreComparison { game: StoreGame; offers: StoreOffer[]; fetchedAt: number; historicalLow: number | null; historicalAt: number | null }
 export interface StoreDeal { game: StoreGame; store: string; price: number; retail: number; discount: number }
 export interface StoreDeals { deals: StoreDeal[]; fetchedAt: number }
+export interface WishlistItem { game: StoreGame; targetPrice: number | null; lastPrice: number | null; lastChecked: number | null; alerted: boolean }
+export interface GameCollection { id: string; name: string; gameIds: string[] }
 export interface HubAPI {
   snapshot(): Promise<Snapshot>
   refresh(): Promise<void>
@@ -79,6 +84,14 @@ export interface HubAPI {
   featuredStoreDeals(): Promise<StoreDeals>
   storeOffers(id: string): Promise<StoreComparison>
   openStoreOffer(gameId: string, offerId: string): Promise<void>
+  wishlistAdd(gameId: string): Promise<void>
+  wishlistRemove(gameId: string): Promise<void>
+  wishlistTarget(gameId: string, target: number | null): Promise<void>
+  wishlistRefresh(): Promise<{ checked: number; failed: number }>
+  collectionCreate(name: string): Promise<void>
+  collectionDelete(id: string): Promise<void>
+  collectionGame(id: string, gameId: string, included: boolean): Promise<void>
+  setGameNote(id: string, note: string): Promise<void>
   favorite(id: string, value: boolean): Promise<void>
   launch(id: string): Promise<void>
   exitGame(id: string): Promise<void>

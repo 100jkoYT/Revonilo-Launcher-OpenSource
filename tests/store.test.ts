@@ -36,7 +36,7 @@ test('featured deals skip invalid or inactive offers and retain the lowest liste
 
 test('store offers are sorted, calculate genuine discounts and allow only returned links', () => {
   const stores = [{ storeID: '1', storeName: 'Steam', isActive: 1 }, { storeID: '7', storeName: 'GOG', isActive: 1 }, { storeID: '9', storeName: 'Inactive', isActive: 0 }]
-  const details = { info: { title: 'Game', steamAppID: '620' }, deals: [
+  const details = { info: { title: 'Game', steamAppID: '620' }, cheapestPriceEver: { price: '1.25', date: 1600000000 }, deals: [
     { storeID: '1', dealID: 'AAA%3D', price: '9.99', retailPrice: '9.99' },
     { storeID: '7', dealID: 'BBB%2F%3D', price: '4.99', retailPrice: '9.99' },
     { storeID: '9', dealID: 'CCC%3D', price: '0.01', retailPrice: '9.99' },
@@ -44,6 +44,8 @@ test('store offers are sorted, calculate genuine discounts and allow only return
     { storeID: '1', dealID: 'AAA%3D', price: '9.99', retailPrice: '9.99' },
   ] }
   const result = parseStoreOffers('36', details, stores)
+  assert.equal(result.historicalLow, 1.25)
+  assert.equal(result.historicalAt, 1600000000000)
   assert.deepEqual(result.offers.map(offer => [offer.store, offer.price, offer.discount]), [['GOG', 4.99, 50], ['Steam', 9.99, 0]])
   assert.equal(storeOfferTarget(result, result.offers[0].id), 'https://www.cheapshark.com/redirect?dealID=BBB%2F%3D')
   assert.equal(storeOfferTarget(result, result.offers[1].id), 'https://www.cheapshark.com/redirect?dealID=AAA%3D')

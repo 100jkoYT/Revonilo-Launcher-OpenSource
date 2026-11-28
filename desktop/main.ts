@@ -5,6 +5,7 @@ import {
   ipcMain,
   Menu,
   nativeImage,
+  Notification,
   protocol,
   session,
   safeStorage,
@@ -64,8 +65,38 @@ const children = new Map<string, import('node:child_process').ChildProcess>()
 const platformProcesses = new Map<string, GameProcess>()
 const watching = new Set<string>()
 const storeComparisons = new Map<string, Awaited<ReturnType<typeof storeOffers>>>()
+let wishlistCheck: Promise<{ checked: number; failed: number }> | null = null
+let wishlistStart: ReturnType<typeof setTimeout> | undefined
+let wishlistInterval: ReturnType<typeof setInterval> | undefined
 const notify = () => {
   if (win && !win.isDestroyed()) win.webContents.send('library:changed')
+}
+function refreshWishlist() {
+  if (wishlistCheck) return wishlistCheck
+  wishlistCheck = (async () => {
+    let checked = 0
+    let failed = 0
+    const items = library.wishlist()
+    for (let index = 0; index < items.length && !quitting; index++) {
+      if (index > 0) await new Promise(resolve => setTimeout(resolve, 2000))
+      if (quitting) break
+      try {
+        const comparison = await storeOffers(items[index].game.id)
+        if (quitting) break
+        const current = comparison.offers[0]?.price ?? null
+        const alert = library.wishlistPrice(comparison.game.id, current, comparison.fetchedAt, Notification.isSupported())
+        if (alert && current !== null) {
+          const message = new Notification({ title: 'Revonilo Launcher', body: locale(`${comparison.game.title} is now $${current.toFixed(2)} and has reached your target price.`, `${comparison.game.title} stane ${current.toFixed(2)} USD in je dosegla tvojo ciljno ceno.`) })
+          message.on('click', show)
+          message.show()
+        }
+        checked++
+        notify()
+      } catch (error) { report(error); failed++ }
+    }
+    return { checked, failed }
+  })().finally(() => { wishlistCheck = null })
+  return wishlistCheck
 }
 function checkUpdate() {
   if (!updateEnabled || updateStatus === 'ready') return Promise.resolve()
@@ -285,6 +316,9 @@ function registerIPC() {
     scanning: Boolean(scan),
     update: updateStatus,
     totalSeconds: library.games(new Set(), new Map(), steamTimes).reduce((sum, game) => sum + (game.platform === 'steam' ? game.steamSeconds ?? 0 : ['manual', 'epic'].includes(game.platform) ? game.seconds : 0), 0),
+    wishlist: library.wishlist(),
+    collections: library.collections(),
+    notes: library.notes(),
   }))
   handle('library:refresh', refresh)
   handle('store:search', searchStore)
@@ -299,6 +333,28 @@ function registerIPC() {
     const comparison = storeComparisons.get(validStoreGameId(gameId))
     if (!comparison) throw new Error('invalid-store-offer')
     await shell.openExternal(storeOfferTarget(comparison, offerId))
+  })
+  handle('wishlist:add', value => {
+    const comparison = storeComparisons.get(validStoreGameId(value))
+    if (!comparison || Date.now() - comparison.fetchedAt > 30 * 60 * 1000) throw new Error('invalid-store-game')
+    library.wishlistAdd(comparison.game)
+    library.wishlistPrice(comparison.game.id, comparison.offers[0]?.price ?? null, comparison.fetchedAt, false)
+    notify()
+  })
+  handle('wishlist:remove', value => { library.wishlistRemove(validStoreGameId(value)); notify() })
+  handle('wishlist:target', (value, target) => { library.wishlistTarget(validStoreGameId(value), target); notify() })
+  handle('wishlist:refresh', refreshWishlist)
+  const collectionId = (value: unknown) => {
+    if (typeof value !== 'string' || !/^[0-9a-f-]{36}$/i.test(value)) throw new Error('invalid-collection')
+    return value
+  }
+  handle('collection:create', value => { library.collectionCreate(randomUUID(), value); notify() })
+  handle('collection:delete', value => { library.collectionDelete(collectionId(value)); notify() })
+  handle('collection:game', (value, game, included) => {
+    if (typeof included !== 'boolean') throw new Error('invalid-collection')
+    if (typeof game !== 'string' || game.length > 200) throw new Error('unknown-game')
+    library.collectionGame(collectionId(value), included ? idOf(game) : game, included)
+    notify()
   })
   handle('update:check', checkUpdate)
   handle('update:install', () => {
@@ -336,6 +392,7 @@ function registerIPC() {
     library.favorite(idOf(id), val)
     notify()
   })
+  handle('game:note', (id, value) => { library.setNote(idOf(id), value); notify() })
   handle('game:remove', async (value) => {
     if (scan) await scan
     const id = idOf(value)
@@ -491,6 +548,8 @@ else {
   app.on('will-quit', () => {
     for (const id of running.keys()) checkpoint(id)
     clearInterval(periodic)
+    clearTimeout(wishlistStart)
+    clearInterval(wishlistInterval)
     library?.close()
   })
   app
@@ -548,6 +607,10 @@ else {
       if (library.settings().refresh !== 'manual') void refresh().catch(report)
       await createWindow()
       configureUpdates()
+      wishlistStart = setTimeout(() => void refreshWishlist().catch(report), 20000)
+      wishlistStart.unref()
+      wishlistInterval = setInterval(() => void refreshWishlist().catch(report), 6 * 60 * 60 * 1000)
+      wishlistInterval.unref()
     })
     .catch((error) => {
       report(error)

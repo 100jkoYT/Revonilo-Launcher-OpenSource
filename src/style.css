@@ -1186,7 +1186,45 @@ option {
 .remove-confirm { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap }
 .remove-confirm p { margin-right: auto; color: var(--sub); font-size: 12px }
 .achievement-section { border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 18px }
+.game-note { display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+.game-note label { font-size:14px; font-weight:600; }
+.game-note p { color:var(--muted); font-size:11px; }
+.game-note textarea { width:100%; min-height:76px; resize:vertical; color:var(--text); background:var(--raised); border:1px solid var(--line); border-radius:7px; padding:10px; font:inherit; }
 .store-page { max-width: 1200px; }
+.store-wishlist-button { margin-top:14px; }
+.user-page { max-width:1100px; }
+.user-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
+.user-note { color:var(--muted); font-size:11px; line-height:1.6; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--panel); margin-bottom:20px; }
+.user-empty { display:flex; flex-direction:column; align-items:center; gap:12px; color:var(--muted); text-align:center; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:55px 20px; }
+.user-empty svg { color:var(--accent-text); }
+.user-empty h2 { color:var(--text); font-size:17px; }
+.wishlist-list,.collection-list { display:flex; flex-direction:column; gap:10px; }
+.wishlist-row { display:flex; align-items:center; gap:15px; padding:14px; background:var(--panel); border:1px solid var(--line); border-radius:9px; }
+.wishlist-row > img,.wishlist-placeholder { width:126px; height:58px; object-fit:cover; flex-shrink:0; border-radius:6px; }
+.wishlist-placeholder { display:grid; place-items:center; background:var(--soft); color:var(--accent-text); }
+.wishlist-info { display:flex; flex-direction:column; flex:1; min-width:100px; gap:5px; }
+.wishlist-info strong { line-height:1.4; }
+.wishlist-info span { color:var(--accent-text); font-weight:700; }
+.wishlist-info small { color:var(--muted); font-size:10px; }
+.wishlist-target { display:flex; flex-direction:column; gap:6px; }
+.wishlist-target label { color:var(--muted); font-size:10px; }
+.wishlist-target > div,.wishlist-actions,.collection-add { display:flex; align-items:center; gap:7px; }
+.wishlist-target input,.collection-create input,.collection-add select { min-width:0; color:var(--text); background:var(--raised); border:1px solid var(--line); border-radius:6px; padding:9px; }
+.wishlist-target input { width:90px; }
+.collection-create { display:flex; gap:9px; margin-bottom:20px; }
+.collection-create input { flex:1; max-width:350px; }
+.collection-card { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:16px; }
+.collection-title { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.collection-title h2 { font-size:16px; }
+.collection-title small { color:var(--muted); display:block; margin-top:5px; }
+.collection-confirm { display:flex; align-items:center; flex-wrap:wrap; gap:8px; color:var(--sub); margin-top:12px; }
+.collection-games { margin-top:12px; border-top:1px solid var(--line); }
+.collection-games > div { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--line); padding:6px 0; }
+.collection-games > div > button:first-child { text-align:left; justify-content:flex-start; }
+.collection-add { margin-top:14px; }
+.collection-add select { flex:1; max-width:350px; }
+@media (max-width:1100px) { .wishlist-row { flex-wrap:wrap; } .wishlist-actions { margin-left:auto; } }
+@media (max-width:700px) { .user-heading { flex-direction:column; gap:0; margin-bottom:15px; } .wishlist-row > img,.wishlist-placeholder { width:95px; height:46px; } .collection-create { flex-wrap:wrap; } }
 .store-discover { margin-top:18px; }
 .store-discover-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
 .store-discover-heading h2 { margin:10px 0 7px; font-family:'Barlow Condensed',Inter,sans-serif; font-size:30px; font-weight:700; letter-spacing:.01em; }

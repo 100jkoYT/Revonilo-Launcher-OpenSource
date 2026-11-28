@@ -11,6 +11,7 @@ import {
   CircleHelp,
   Clock3,
   Download,
+  FolderHeart,
   HardDrive,
   Heart,
   Home,
@@ -28,11 +29,12 @@ import {
   Square,
   X,
 } from 'lucide-react'
-import type { Game, HubAPI, Snapshot } from '../shared/contracts'
+import type { Game, HubAPI, Snapshot, StoreGame } from '../shared/contracts'
 import { type Copy, translator } from './i18n'
 import { BrandMark, IconButton, Modal } from './ui'
 import { LibraryView, Spotlight, type Collection } from './LibraryView'
 import { Store } from './Store'
+import { Collections, Wishlist } from './UserPages'
 import {
   About,
   Downloads,
@@ -53,7 +55,7 @@ const workspace = {
   Favorites: Heart,
   'Recently played': Clock3,
 }
-const manage = { Store: ShoppingBag, Integrations: Plug, Downloads: Download }
+const manage = { Store: ShoppingBag, Wishlist: Heart, Collections: FolderHeart, Integrations: Plug, Downloads: Download }
 const more = { Settings: Cog, About: CircleHelp }
 const nav = { ...workspace, ...manage, ...more }
 type Page = keyof typeof nav
@@ -65,6 +67,8 @@ const errors: [string, Copy][] = [
   ['invalid-image', 'Choose a PNG or JPEG under 12 MB.'],
   ['file-size', 'Choose a PNG or JPEG under 12 MB.'],
   ['invalid-directory', 'Choose a folder on a local drive.'],
+  ['wishlist-limit', 'Wishlist is full (maximum 25 games).'],
+  ['invalid-collection', 'Enter a valid collection name; names must be unique.'],
 ]
 export default function App() {
   const api = window.hub
@@ -73,6 +77,8 @@ export default function App() {
   const [page, setPage] = useState<Page>('Home')
   const [query, setQuery] = useState('')
   const [detail, setDetail] = useState<string | null>(null)
+  const [storeInitial, setStoreInitial] = useState<StoreGame | null>(null)
+  const [pricesBusy, setPricesBusy] = useState(false)
   const [updateDismissed, setUpdateDismissed] = useState(false)
   const [collapsed, setCollapsed] = useState(
     localStorage.getItem('nexora-sidebar') === 'closed',
@@ -146,6 +152,7 @@ export default function App() {
   }
   const go = (next: Page) => {
     setPage(next)
+    setStoreInitial(null)
     setQuery('')
     setDetail(null)
   }
@@ -400,7 +407,9 @@ export default function App() {
               {page === 'Integrations' && (
                 <Integrations data={data} t={t} add={add} refresh={refresh} />
               )}
-              {page === 'Store' && <Store api={api!} t={t} lang={lang} />}
+              {page === 'Store' && <Store api={api!} t={t} lang={lang} wishlist={data.wishlist ?? []} initialGame={storeInitial} toggleWishlist={(game, saved) => void run(() => saved ? api!.wishlistRemove(game.id) : api!.wishlistAdd(game.id))} />}
+              {page === 'Wishlist' && <Wishlist items={data.wishlist ?? []} t={t} lang={lang} busy={pricesBusy} refresh={() => void run(async () => { setPricesBusy(true); try { const result = await api!.wishlistRefresh(); message(result.failed ? 'Some prices could not be checked.' : 'Prices checked.', result.failed > 0) } finally { setPricesBusy(false) } })} remove={id => void run(() => api!.wishlistRemove(id))} target={(id, value) => void run(() => api!.wishlistTarget(id, value))} compare={game => { setStoreInitial(game); setPage('Store') }} />}
+              {page === 'Collections' && <Collections collections={data.collections ?? []} games={data.games} t={t} create={name => void run(() => api!.collectionCreate(name))} remove={id => void run(() => api!.collectionDelete(id))} membership={(id, gameId, included) => void run(() => api!.collectionGame(id, gameId, included))} details={setDetail} />}
               {page === 'Downloads' && (
                 <Downloads t={t} data={data} refresh={refresh} />
               )}
@@ -423,12 +432,13 @@ export default function App() {
                 })
               : ''}
             <i />
-            v{data?.version ?? '1.0.3'}
+            v{data?.version ?? '1.0.4'}
           </span>
         </footer>
       </div>
       {selected && (
         <GameDetails
+          key={selected.id}
           game={selected}
           lang={lang}
           close={() => setDetail(null)}
@@ -441,6 +451,8 @@ export default function App() {
           resetCover={() => void run(() => api!.resetCover(selected.id))}
           loadAchievements={loadAchievements}
           remove={() => void run(async () => { await api!.removeGame(selected.id); setDetail(null) })}
+          note={data?.notes?.[selected.id] ?? ''}
+          saveNote={value => void run(async () => { await api!.setGameNote(selected.id, value); message('Note saved') })}
         />
       )}
       {data && ['downloading', 'ready'].includes(data.update) && !updateDismissed && <Modal title={t('New update available')} close={() => setUpdateDismissed(true)} t={t}>
