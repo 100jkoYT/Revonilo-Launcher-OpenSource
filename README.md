@@ -8,7 +8,9 @@ The source code is available under the [MIT License](LICENSE).
 
 On Linux, Nexora detects installed Steam games from the standard Steam, XDG and Flatpak Steam library locations and can open them through Steam, including titles configured with Proton. It can import and run local executable ELF files and AppImages. A desktop environment with an unlocked Secret Service keyring or KWallet is required for protected library fields. Linux profile data is stored under the user's Electron configuration directory and is tied to the keyring that encrypted it.
 
-Install Node.js 24 and npm, then run `npm ci` and `npm run dev`. On a Linux build host, `npm run dist:linux` generates a Linux x64 AppImage in `release`. Some distributions need FUSE 2 to run AppImages. Linux packages built on Windows should be treated as unverified until tested on Linux.
+Download the Linux x64 AppImage from GitHub Releases, make it executable (`chmod +x Nexora-Hub-*.AppImage`), and run it. Some distributions need FUSE 2 to run AppImages. The 0.1.6 AppImage was built on Linux and smoke-tested in an isolated virtual desktop; real games, Proton, tray behavior and desktop integration still need live testing. The CI smoke test disables the Chromium sandbox only in its isolated test environment; normal application launches retain it.
+
+For development, install Node.js 24 and npm, then run `npm ci` and `npm run dev`. On a Linux build host, `npm run dist:linux` generates a Linux x64 AppImage in `release`.
 
 The desktop must allow Chromium's renderer sandbox, either through unprivileged user namespaces or the system's supported sandbox configuration.
 
@@ -69,7 +71,7 @@ The development command compiles the Electron main process and preload, starts V
 | `npm run dist` | Builds the application and generates the x64 per-user NSIS installer in `release`. |
 | `npm run dist:linux` | On Linux, builds the x64 AppImage in `release`. |
 
-The lockfile records the dependency graph. Use `npm ci` for a clean reproducible install. Electron provides SQLite through `node:sqlite`. The project needs no native SQLite addon rebuild.
+The lockfile records the dependency graph. Use `npm ci` for a clean reproducible install. Electron provides SQLite through `node:sqlite`. The project needs no native SQLite addon rebuild. GitHub Actions tests the Linux build and a disposable packaged-app session; the manually triggered Windows update test installs releases on a temporary runner and verifies that settings survive an update. Do not run that installation test on a personal computer.
 
 ## Project layout
 
