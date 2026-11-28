@@ -1,5 +1,12 @@
 import type { Language } from '../shared/contracts'
 const sl = {
+  'New update available': 'Na voljo je nova posodobitev',
+  'The update is downloading. You can install it when it is ready.': 'Posodobitev se prenaša. Namestiš jo lahko, ko je pripravljena.',
+  'The update is ready. Restart Nexora Hub to install it.': 'Posodobitev je pripravljena. Za namestitev znova zaženi Nexora Hub.',
+  'Update now': 'Posodobi zdaj',
+  'Later': 'Pozneje',
+  'You can install this update later in About → Updates.': 'Posodobitev lahko pozneje namestiš v O aplikaciji → Posodobitve.',
+  'View update': 'Odpri posodobitev',
   'Start with Linux': 'Zaženi ob prijavi v Linux',
   'Choose a local executable game.': 'Izberi lokalno izvršljivo datoteko igre.',
   'Steam is detected locally on Linux. Other platform integrations are available on Windows.': 'Steam se v Linuxu zazna lokalno. Druge povezave s platformami so na voljo v Windows.',

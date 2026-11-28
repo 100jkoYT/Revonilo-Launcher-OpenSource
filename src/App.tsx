@@ -29,7 +29,7 @@ import {
 } from 'lucide-react'
 import type { Game, HubAPI, Snapshot } from '../shared/contracts'
 import { type Copy, translator } from './i18n'
-import { BrandMark, IconButton } from './ui'
+import { BrandMark, IconButton, Modal } from './ui'
 import { LibraryView, Spotlight, type Collection } from './LibraryView'
 import {
   About,
@@ -71,6 +71,7 @@ export default function App() {
   const [page, setPage] = useState<Page>('Home')
   const [query, setQuery] = useState('')
   const [detail, setDetail] = useState<string | null>(null)
+  const [updateDismissed, setUpdateDismissed] = useState(false)
   const [collapsed, setCollapsed] = useState(
     localStorage.getItem('nexora-sidebar') === 'closed',
   )
@@ -107,6 +108,9 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
+  useEffect(() => {
+    if (data?.update === 'current' || data?.update === 'unconfigured') setUpdateDismissed(false)
+  }, [data?.update])
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.ctrlKey && e.key.toLowerCase() === 'k' && !detail) {
@@ -283,6 +287,7 @@ export default function App() {
             {t(page)}
           </span>
           <div className="toolbar-actions">
+            {data && ['downloading', 'ready'].includes(data.update) && <button className="secondary-btn update-indicator" onClick={() => setUpdateDismissed(false)}><Download size={15}/>{t('View update')}</button>}
             <label className="search">
               <Search size={15} />
               <input
@@ -415,7 +420,7 @@ export default function App() {
                 })
               : ''}
             <i />
-            v{data?.version ?? '0.1.3-alpha.0'}
+            v{data?.version ?? '0.1.4-alpha.0'}
           </span>
         </footer>
       </div>
@@ -435,6 +440,15 @@ export default function App() {
           remove={() => void run(async () => { await api!.removeGame(selected.id); setDetail(null) })}
         />
       )}
+      {data && ['downloading', 'ready'].includes(data.update) && !updateDismissed && <Modal title={t('New update available')} close={() => setUpdateDismissed(true)} t={t}>
+        <div className="update-dialog">
+          <Download size={26}/>
+          <h2>{t('New update available')}</h2>
+          <p>{t(data.update === 'ready' ? 'The update is ready. Restart Nexora Hub to install it.' : 'The update is downloading. You can install it when it is ready.')}</p>
+          <small>{t('You can install this update later in About → Updates.')}</small>
+          <div><button className="secondary-btn" onClick={() => setUpdateDismissed(true)}>{t('Later')}</button><button className="primary-btn" disabled={data.update !== 'ready'} onClick={() => void run(() => api!.installUpdate())}>{t('Update now')}</button></div>
+        </div>
+      </Modal>}
       {toast && (
         <div className={'toast ' + (toast.error ? 'error' : '')} role="status">
           {toast.error ? <AlertCircle size={17} /> : <Check size={17} />}{' '}

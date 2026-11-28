@@ -1186,6 +1186,10 @@ option {
   background: #05060bc7;
   backdrop-filter: blur(5px);
 }
+.update-dialog { padding: 34px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start }
+.update-dialog > svg { color: var(--accent-text) }
+.update-dialog p, .update-dialog small { color: var(--sub); line-height: 1.5 }
+.update-dialog > div { display: flex; justify-content: flex-end; gap: 8px; width: 100%; margin-top: 8px }
 .detail-art {
   height: 165px;
   position: relative;

@@ -78,7 +78,7 @@ function checkUpdate() {
 }
 function configureUpdates() {
   const config = path.join(process.resourcesPath, 'app-update.yml')
-  if (process.platform !== 'win32' || !app.isPackaged || !existsSync(config)) return
+  if (!app.isPackaged || !existsSync(config) || (process.platform === 'linux' && !process.env.APPIMAGE)) return
   // Every update manifest must be signed by the embedded Ed25519 key.
   autoUpdater.updateManifestPublicKey = readFileSync(path.join(__dirname, '../../build/update-public-key.pem'), 'utf8')
   updateEnabled = true
