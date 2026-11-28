@@ -63,6 +63,9 @@ export interface Snapshot {
   totalSeconds: number
 }
 export type UpdateStatus = 'unconfigured' | 'checking' | 'current' | 'downloading' | 'ready' | 'error'
+export interface StoreGame { id: string; title: string; steamId: string | null; image: string | null }
+export interface StoreOffer { id: string; store: string; price: number; retail: number; discount: number; steam: boolean }
+export interface StoreComparison { game: StoreGame; offers: StoreOffer[]; fetchedAt: number }
 export interface HubAPI {
   snapshot(): Promise<Snapshot>
   refresh(): Promise<void>
@@ -70,6 +73,9 @@ export interface HubAPI {
   removeGame(id: string): Promise<void>
   checkUpdate(): Promise<void>
   installUpdate(): Promise<void>
+  searchStore(query: string): Promise<StoreGame[]>
+  storeOffers(id: string): Promise<StoreComparison>
+  openStoreOffer(gameId: string, offerId: string): Promise<void>
   favorite(id: string, value: boolean): Promise<void>
   launch(id: string): Promise<void>
   exitGame(id: string): Promise<void>

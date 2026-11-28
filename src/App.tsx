@@ -24,6 +24,7 @@ import {
   RefreshCw,
   Search,
   Settings as Cog,
+  ShoppingBag,
   Square,
   X,
 } from 'lucide-react'
@@ -31,6 +32,7 @@ import type { Game, HubAPI, Snapshot } from '../shared/contracts'
 import { type Copy, translator } from './i18n'
 import { BrandMark, IconButton, Modal } from './ui'
 import { LibraryView, Spotlight, type Collection } from './LibraryView'
+import { Store } from './Store'
 import {
   About,
   Downloads,
@@ -51,7 +53,7 @@ const workspace = {
   Favorites: Heart,
   'Recently played': Clock3,
 }
-const manage = { Integrations: Plug, Downloads: Download }
+const manage = { Store: ShoppingBag, Integrations: Plug, Downloads: Download }
 const more = { Settings: Cog, About: CircleHelp }
 const nav = { ...workspace, ...manage, ...more }
 type Page = keyof typeof nav
@@ -398,6 +400,7 @@ export default function App() {
               {page === 'Integrations' && (
                 <Integrations data={data} t={t} add={add} refresh={refresh} />
               )}
+              {page === 'Store' && <Store api={api!} t={t} lang={lang} />}
               {page === 'Downloads' && (
                 <Downloads t={t} data={data} refresh={refresh} />
               )}
@@ -420,7 +423,7 @@ export default function App() {
                 })
               : ''}
             <i />
-            v{data?.version ?? '1.0.0'}
+            v{data?.version ?? '1.0.1'}
           </span>
         </footer>
       </div>

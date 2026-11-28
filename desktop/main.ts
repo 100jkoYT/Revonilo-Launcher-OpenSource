@@ -31,6 +31,7 @@ import { manualGame, refreshManual } from './integrations/manual'
 import { protocolFor } from './launch-target'
 import { closeGameProcess, findGameProcesses, type GameProcess } from './game-process'
 import { linuxAutostartEnabled, setLinuxAutostart } from './linux-autostart'
+import { searchStore, storeOffers, storeOfferTarget, validStoreGameId } from './integrations/store'
 import type { Snapshot, UpdateStatus } from '../shared/contracts'
 
 const dev = !app.isPackaged && process.env.NEXORA_DEV === '1'
@@ -61,6 +62,7 @@ const launching = new Set<string>()
 const children = new Map<string, import('node:child_process').ChildProcess>()
 const platformProcesses = new Map<string, GameProcess>()
 const watching = new Set<string>()
+const storeComparisons = new Map<string, Awaited<ReturnType<typeof storeOffers>>>()
 const notify = () => {
   if (win && !win.isDestroyed()) win.webContents.send('library:changed')
 }
@@ -284,6 +286,23 @@ function registerIPC() {
     totalSeconds: library.games(new Set(), new Map(), steamTimes).reduce((sum, game) => sum + (game.platform === 'steam' ? game.steamSeconds ?? 0 : ['manual', 'epic'].includes(game.platform) ? game.seconds : 0), 0),
   }))
   handle('library:refresh', refresh)
+  handle('store:search', searchStore)
+  handle('store:offers', async (value) => {
+    const result = await storeOffers(value)
+    if (storeComparisons.size >= 20) storeComparisons.clear()
+    storeComparisons.set(result.game.id, result)
+    return result
+  })
+  handle('store:open', async (gameId, offerId) => {
+    const comparison = storeComparisons.get(validStoreGameId(gameId))
+    if (!comparison) throw new Error('invalid-store-offer')
+    const target = storeOfferTarget(comparison, offerId)
+    try { await shell.openExternal(target) }
+    catch (error) {
+      if (!target.startsWith('steam://store/') || !comparison.game.steamId) throw error
+      await shell.openExternal(`https://store.steampowered.com/app/${comparison.game.steamId}/`)
+    }
+  })
   handle('update:check', checkUpdate)
   handle('update:install', () => {
     if (updateStatus !== 'ready') throw new Error('update-not-ready')
