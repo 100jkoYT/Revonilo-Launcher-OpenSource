@@ -65,7 +65,7 @@ export function parseStoreOffers(id: string, input: unknown, stores: unknown, no
     const store = typeof deal.storeID === 'string' ? names.get(deal.storeID) : undefined
     if (!id || seen.has(id) || price === null || retail === null || !store) continue
     seen.add(id)
-    offers.push({ id, store, price, retail, discount: retail > price && retail > 0 ? Math.round((retail - price) / retail * 100) : 0, steam: deal.storeID === '1' && steamId(info.steamAppID) !== null })
+    offers.push({ id, store, price, retail, discount: retail > price && retail > 0 ? Math.round((retail - price) / retail * 100) : 0 })
   }
   offers.sort((a, b) => a.price - b.price || a.store.localeCompare(b.store))
   return { game: { id, title, steamId: steamId(info.steamAppID), image: imageUrl(info.thumb) }, offers, fetchedAt: now }
@@ -102,6 +102,5 @@ export function storeOfferTarget(comparison: StoreComparison, input: unknown): s
   if (typeof input !== 'string' || input.length > 200 || Date.now() - comparison.fetchedAt > 30 * 60 * 1000) throw new Error('invalid-store-offer')
   const offer = comparison.offers.find(item => item.id === input)
   if (!offer) throw new Error('invalid-store-offer')
-  if (offer.steam && comparison.game.steamId) return `steam://store/${comparison.game.steamId}`
   return 'https://www.cheapshark.com/redirect?dealID=' + encodeURIComponent(offer.id)
 }

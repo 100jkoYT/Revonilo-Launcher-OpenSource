@@ -296,12 +296,7 @@ function registerIPC() {
   handle('store:open', async (gameId, offerId) => {
     const comparison = storeComparisons.get(validStoreGameId(gameId))
     if (!comparison) throw new Error('invalid-store-offer')
-    const target = storeOfferTarget(comparison, offerId)
-    try { await shell.openExternal(target) }
-    catch (error) {
-      if (!target.startsWith('steam://store/') || !comparison.game.steamId) throw error
-      await shell.openExternal(`https://store.steampowered.com/app/${comparison.game.steamId}/`)
-    }
+    await shell.openExternal(storeOfferTarget(comparison, offerId))
   })
   handle('update:check', checkUpdate)
   handle('update:install', () => {

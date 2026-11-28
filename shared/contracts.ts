@@ -64,7 +64,7 @@ export interface Snapshot {
 }
 export type UpdateStatus = 'unconfigured' | 'checking' | 'current' | 'downloading' | 'ready' | 'error'
 export interface StoreGame { id: string; title: string; steamId: string | null; image: string | null }
-export interface StoreOffer { id: string; store: string; price: number; retail: number; discount: number; steam: boolean }
+export interface StoreOffer { id: string; store: string; price: number; retail: number; discount: number }
 export interface StoreComparison { game: StoreGame; offers: StoreOffer[]; fetchedAt: number }
 export interface HubAPI {
   snapshot(): Promise<Snapshot>

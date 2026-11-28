@@ -29,7 +29,7 @@ test('store offers are sorted, calculate genuine discounts and allow only return
   const result = parseStoreOffers('36', details, stores)
   assert.deepEqual(result.offers.map(offer => [offer.store, offer.price, offer.discount]), [['GOG', 4.99, 50], ['Steam', 9.99, 0]])
   assert.equal(storeOfferTarget(result, result.offers[0].id), 'https://www.cheapshark.com/redirect?dealID=BBB%2F%3D')
-  assert.equal(storeOfferTarget(result, result.offers[1].id), 'steam://store/620')
+  assert.equal(storeOfferTarget(result, result.offers[1].id), 'https://www.cheapshark.com/redirect?dealID=AAA%3D')
   assert.throws(() => storeOfferTarget(result, 'https://evil.example'))
   assert.throws(() => storeOfferTarget({ ...result, fetchedAt: Date.now() - 31 * 60 * 1000 }, result.offers[0].id))
   assert.throws(() => parseStoreOffers('36', {}, stores))

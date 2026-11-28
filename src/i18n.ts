@@ -15,7 +15,6 @@ const sl = {
   'Available offers': 'Razpoložljive ponudbe',
   'Checked': 'Preverjeno',
   'No offers are currently available from this provider.': 'Ta ponudnik trenutno nima razpoložljivih ponudb.',
-  'Opens Steam when available': 'Odpre Steam, če je na voljo',
   'Opens the store in your browser': 'Odpre trgovino v brskalniku',
   'Lowest price': 'Najnižja cena',
   'Buy': 'Kupi',
