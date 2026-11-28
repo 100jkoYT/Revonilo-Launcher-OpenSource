@@ -27,8 +27,8 @@ db.prepare('INSERT INTO games(id,platform,title,location,target,installed,size) 
 db.close()
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
-async function start() {
-  const child = spawn(path.resolve('squashfs-root/AppRun'), [
+async function start(executable = path.resolve('squashfs-root/AppRun')) {
+  const child = spawn(executable, [
     '--no-sandbox', '--password-store=gnome-libsecret', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
   ], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, HOME: root, XDG_CONFIG_HOME: path.join(root, 'config') } })
   let output = ''
@@ -62,7 +62,7 @@ async function stop(session) {
   await session.browser.close().catch(() => {})
 }
 async function main() {
-  let session = await start()
+  let session = await start(process.env.REVONILO_OLD_APPRUN || undefined)
   try {
     const initial = await session.page.evaluate(() => window.hub.snapshot())
     assert.equal(initial.os, 'linux')
@@ -75,6 +75,7 @@ async function main() {
     await stop(session)
     session = await start()
     const restored = await session.page.evaluate(() => window.hub.snapshot())
+    assert.equal(await session.page.title(), 'Revonilo Launcher')
     assert.equal(restored.settings.theme, 'light')
     assert.equal(restored.games[0].favorite, true)
     assert.ok(restored.games[0].seconds >= 2)

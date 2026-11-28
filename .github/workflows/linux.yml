@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      upgrade:
+        description: Test a profile created by the previous Linux release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +34,13 @@ jobs:
           npm install --no-save --ignore-scripts playwright
           chmod +x release/*.AppImage
           release/*.AppImage --appimage-extract > /dev/null
+          if [ '${{ inputs.upgrade }}' = 'true' ]; then
+            curl -fsSL 'https://github.com/100jkoYT/Revonilo-Launcher/releases/download/v1.0.2/Nexora-Hub-1.0.2-linux-x86_64.AppImage' -o "$RUNNER_TEMP/previous.AppImage"
+            chmod +x "$RUNNER_TEMP/previous.AppImage"
+            mkdir -p "$RUNNER_TEMP/previous-app"
+            (cd "$RUNNER_TEMP/previous-app" && "$RUNNER_TEMP/previous.AppImage" --appimage-extract > /dev/null)
+            export REVONILO_OLD_APPRUN="$RUNNER_TEMP/previous-app/squashfs-root/AppRun"
+          fi
           dbus-run-session -- bash -c 'printf "test\n" | gnome-keyring-daemon --unlock --components=secrets >/dev/null; xvfb-run -a node scripts/linux-smoke.mjs'
       - name: Upload unsigned AppImage for testing
         uses: actions/upload-artifact@v4
