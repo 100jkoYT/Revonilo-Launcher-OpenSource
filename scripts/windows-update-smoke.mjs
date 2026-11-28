@@ -44,7 +44,9 @@ async function launch() {
     await wait(100)
   }
   if (!match) throw new Error(`App did not start: ${output}`)
-  const browser = await chromium.connectOverCDP(match[1])
+  let browser
+  try { browser = await chromium.connectOverCDP(match[1], { timeout: 10000 }) }
+  catch (error) { child.kill(); throw new Error(`Cannot connect to application: ${String(error)}\nExit code: ${child.exitCode}\n${output}`) }
   let page
   for (let i = 0; i < 300; i++) {
     page = browser.contexts().flatMap(context => context.pages()).find(candidate => candidate.url().includes('index.html'))
