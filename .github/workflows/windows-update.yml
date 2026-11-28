@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate:
-        description: Test a draft installer directly before publishing
+        description: Build and test a candidate installer before publishing
         type: boolean
         default: false
 
@@ -29,11 +29,12 @@ jobs:
           Invoke-WebRequest -Uri 'https://github.com/100jkoYT/Revonilo-Launcher/releases/download/v0.1.4-alpha.0/Nexora-Hub-0.1.4-alpha.0-x64-Setup.exe' -OutFile "$env:RUNNER_TEMP\nexora-old.exe"
           $installer = Start-Process -FilePath "$env:RUNNER_TEMP\nexora-old.exe" -ArgumentList '/S' -PassThru -Wait
           if ($installer.ExitCode -ne 0) { throw "Installer failed: $($installer.ExitCode)" }
-      - name: Download draft installer
+      - name: Build candidate installer
         if: ${{ inputs.candidate }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release download v1.0.3 --repo 100jkoYT/Revonilo-Launcher --pattern 'Revonilo-Launcher-1.0.3-x64-Setup.exe' --dir "$env:RUNNER_TEMP\revonilo-candidate"
+        run: |
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx electron-builder --win nsis --x64 --publish never
       - name: Verify update and retained settings
         timeout-minutes: 8
         env:

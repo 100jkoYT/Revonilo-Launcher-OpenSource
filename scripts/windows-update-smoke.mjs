@@ -63,7 +63,7 @@ async function main() {
     // The runner is disposable; terminate the old app without invoking its updater.
     spawnSync('taskkill.exe', ['/F', '/IM', 'Nexora Hub.exe', '/T'], { stdio: 'ignore' })
     await wait(1500)
-    const setup = path.join(process.env.RUNNER_TEMP, 'revonilo-candidate', `Revonilo-Launcher-${expected}-x64-Setup.exe`)
+    const setup = path.resolve('release', `Revonilo-Launcher-${expected}-x64-Setup.exe`)
     const result = spawnSync(setup, ['/S'], { windowsHide: true, timeout: 120000 })
     if (result.error || result.status !== 0) throw new Error(`Candidate installer failed: ${result.error || result.status}`)
   } else {
