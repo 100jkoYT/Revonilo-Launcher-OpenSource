@@ -22,6 +22,14 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run dist:linux -- --publish never
+      - name: Test packaged app in isolated virtual desktop
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnome-keyring xvfb dbus-x11
+          npm install --no-save --ignore-scripts playwright
+          chmod +x release/*.AppImage
+          release/*.AppImage --appimage-extract > /dev/null
+          dbus-run-session -- bash -c 'printf "test\n" | gnome-keyring-daemon --unlock --components=secrets >/dev/null; xvfb-run -a node scripts/linux-smoke.mjs'
       - name: Upload unsigned AppImage for testing
         uses: actions/upload-artifact@v4
         with:
@@ -29,3 +37,4 @@ jobs:
           path: release/*.AppImage
           if-no-files-found: error
           retention-days: 14
+
