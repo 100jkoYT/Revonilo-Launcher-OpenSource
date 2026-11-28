@@ -420,7 +420,7 @@ export default function App() {
                 })
               : ''}
             <i />
-            v{data?.version ?? '0.1.4-alpha.0'}
+            v{data?.version ?? '0.1.5-alpha.0'}
           </span>
         </footer>
       </div>
