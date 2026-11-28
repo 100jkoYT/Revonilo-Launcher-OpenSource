@@ -25,7 +25,10 @@ const executable = path.join(installDir, 'Nexora Hub.exe')
 const archive = path.join(installDir, 'resources', 'app.asar')
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 const installedVersion = () => {
-  try { return JSON.parse(asar.extractFile(archive, 'package.json').toString()).version } catch { return null }
+  try {
+    asar.uncacheAll()
+    return JSON.parse(asar.extractFile(archive, 'package.json').toString()).version
+  } catch { return null }
 }
 async function launch() {
   const child = spawn(executable, [`--user-data-dir=${profile}`, '--remote-debugging-port=0'], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
