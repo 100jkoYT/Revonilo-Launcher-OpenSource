@@ -48,7 +48,7 @@ async function launch() {
   }
   if (!page) throw new Error(`No window: ${output}`)
   await page.waitForFunction(() => Boolean(window.hub), null, { timeout: 30000 })
-  return { child, browser, page }
+  return { child, browser, page, output: () => output }
 }
 async function main() {
   assert.equal(installedVersion(), '0.1.4-alpha.0')
@@ -70,7 +70,8 @@ async function main() {
     wait(10000),
   ])
   console.log('Update requested; waiting for installer')
-  for (let i = 0; i < 240 && installedVersion() !== expected; i++) await wait(1000)
+  for (let i = 0; i < 60 && installedVersion() !== expected; i++) await wait(1000)
+  if (installedVersion() !== expected) console.error('Application output:', first.output())
   assert.equal(installedVersion(), expected, 'New version was not installed')
   await first.browser.close().catch(() => {})
   // The NSIS updater can reopen the application. This VM is dedicated to this test.
