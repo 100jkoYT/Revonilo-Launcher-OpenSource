@@ -1,6 +1,6 @@
 {
   "name": "nexora-hub",
-  "version": "0.1.6-alpha.0",
+  "version": "1.0.0",
   "description": "All your games. One launcher.",
   "productName": "Nexora Hub",
   "author": "Nexora Hub",
@@ -72,7 +72,7 @@
       "provider": "github",
       "owner": "100jkoYT",
       "repo": "Nexora-Hub-OpenSource",
-      "releaseType": "prerelease"
+      "releaseType": "release"
     },
     "updateManifest": {
       "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAts6WhXOgCFrSV796Qd5sp6VsQf+eW84E3UYTJEhEyLM=\n-----END PUBLIC KEY-----"

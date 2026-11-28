@@ -84,8 +84,8 @@ function configureUpdates() {
   updateEnabled = true
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallEvent = 'manual'
-  autoUpdater.allowPrerelease = true
-  autoUpdater.channel = 'alpha'
+  autoUpdater.allowPrerelease = false
+  autoUpdater.channel = 'latest'
   autoUpdater.crossOriginHeaders = () => []
   autoUpdater.on('update-not-available', () => { updateStatus = 'current'; notify() })
   autoUpdater.on('update-available', () => { updateStatus = 'downloading'; notify() })
