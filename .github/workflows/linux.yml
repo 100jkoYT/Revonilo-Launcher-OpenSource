@@ -35,7 +35,7 @@ jobs:
           chmod +x release/*.AppImage
           release/*.AppImage --appimage-extract > /dev/null
           if [ '${{ inputs.upgrade }}' = 'true' ]; then
-            curl -fsSL 'https://github.com/100jkoYT/Revonilo-Launcher/releases/download/v1.0.2/Nexora-Hub-1.0.2-linux-x86_64.AppImage' -o "$RUNNER_TEMP/previous.AppImage"
+            curl -fsSL 'https://github.com/100jkoYT/Revonilo-Launcher-OpenSource/releases/download/v1.0.2/Nexora-Hub-1.0.2-linux-x86_64.AppImage' -o "$RUNNER_TEMP/previous.AppImage"
             chmod +x "$RUNNER_TEMP/previous.AppImage"
             mkdir -p "$RUNNER_TEMP/previous-app"
             (cd "$RUNNER_TEMP/previous-app" && "$RUNNER_TEMP/previous.AppImage" --appimage-extract > /dev/null)

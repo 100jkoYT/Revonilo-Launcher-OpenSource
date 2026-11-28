@@ -71,7 +71,7 @@
     "publish": {
       "provider": "github",
       "owner": "100jkoYT",
-      "repo": "Revonilo-Launcher",
+      "repo": "Revonilo-Launcher-OpenSource",
       "releaseType": "release"
     },
     "updateManifest": {
