@@ -54,7 +54,16 @@ async function main() {
   assert.equal(installedVersion(), '0.1.4-alpha.0')
   const first = await launch()
   await first.page.evaluate(async () => { await window.hub.preference('theme', 'light'); await window.hub.preference('language', 'sl') })
-  await first.page.waitForFunction(async () => (await window.hub.snapshot()).update === 'ready', null, { timeout: 240000 })
+  let status = ''
+  for (let attempt = 0; attempt < 180; attempt++) {
+    const next = (await first.page.evaluate(() => window.hub.snapshot())).update
+    if (next !== status) console.log('Updater status:', next)
+    status = next
+    if (status === 'ready') break
+    if (status === 'error' || status === 'unconfigured') throw new Error(`Updater status: ${status}`)
+    await wait(1000)
+  }
+  assert.equal(status, 'ready', 'Update did not finish downloading')
   // Restarting the application may close CDP before the IPC call resolves.
   await first.page.evaluate(() => window.hub.installUpdate()).catch(() => {})
   for (let i = 0; i < 240 && installedVersion() !== expected; i++) await wait(1000)
@@ -72,4 +81,8 @@ async function main() {
     console.log(`Updated to ${expected}; preferences survived installation.`)
   } finally { second.child.kill(); await second.browser.close().catch(() => {}) }
 }
-main().catch(error => { console.error(error); process.exitCode = 1 })
+main().catch(error => {
+  console.error(error)
+  spawnSync('taskkill.exe', ['/F', '/IM', 'Nexora Hub.exe', '/T'], { stdio: 'ignore' })
+  process.exit(1)
+})
