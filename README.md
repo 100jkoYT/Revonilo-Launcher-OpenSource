@@ -8,7 +8,7 @@ The source code is available under the [MIT License](LICENSE).
 
 On Linux, Nexora detects installed Steam games from the standard Steam, XDG and Flatpak Steam library locations and can open them through Steam, including titles configured with Proton. It can import and run local executable ELF files and AppImages. A desktop environment with an unlocked Secret Service keyring or KWallet is required for protected library fields. Linux profile data is stored under the user's Electron configuration directory and is tied to the keyring that encrypted it.
 
-Download the Linux x64 AppImage from GitHub Releases, make it executable (`chmod +x Nexora-Hub-*.AppImage`), and run it. Some distributions need FUSE 2 to run AppImages. The 0.1.6 AppImage was built on Linux and smoke-tested in an isolated virtual desktop; real games, Proton, tray behavior and desktop integration still need live testing. The CI smoke test disables the Chromium sandbox only in its isolated test environment; normal application launches retain it.
+Download the Linux x64 AppImage from GitHub Releases, make it executable (`chmod +x Nexora-Hub-*.AppImage`), and run it. Some distributions need FUSE 2 to run AppImages. The AppImage is built on Linux and smoke-tested in an isolated virtual desktop; real games, Proton, tray behavior and desktop integration still need live testing. The CI smoke test disables the Chromium sandbox only in its isolated test environment; normal application launches retain it.
 
 For development, install Node.js 24 and npm, then run `npm ci` and `npm run dev`. On a Linux build host, `npm run dist:linux` generates a Linux x64 AppImage in `release`.
 
@@ -18,7 +18,7 @@ Linux automatically detects Steam and supports manual games. Epic, Ubisoft, EA, 
 
 ## Install and use
 
-Download the Windows installer from the project's GitHub Releases page and open it to install for the current Windows user. The installer includes the runtime. This alpha installer is unsigned.
+Download the Windows installer from the project's GitHub Releases page and open it to install for the current Windows user. The installer includes the runtime. The installer is unsigned.
 
 On first launch, Nexora scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, or mark it as a favorite. **Ctrl+K** focuses library search.
 
