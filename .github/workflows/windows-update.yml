@@ -1,0 +1,28 @@
+name: Windows update installation test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --ignore-scripts playwright
+      - name: Install previous release in temporary runner
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri 'https://github.com/100jkoYT/Nexora-Hub-OpenSource/releases/download/v0.1.4-alpha.0/Nexora-Hub-0.1.4-alpha.0-x64-Setup.exe' -OutFile "$env:RUNNER_TEMP\nexora-old.exe"
+          $installer = Start-Process -FilePath "$env:RUNNER_TEMP\nexora-old.exe" -ArgumentList '/S' -PassThru -Wait
+          if ($installer.ExitCode -ne 0) { throw "Installer failed: $($installer.ExitCode)" }
+      - name: Verify update and retained settings
+        run: node scripts/windows-update-smoke.mjs

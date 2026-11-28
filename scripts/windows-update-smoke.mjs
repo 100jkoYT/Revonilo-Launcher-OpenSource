@@ -1,0 +1,75 @@
+// This test installs and updates software. Run only on an ephemeral CI runner.
+import assert from 'node:assert/strict'
+import { spawn, spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { chromium } from 'playwright'
+
+if (process.platform !== 'win32' || process.env.CI !== 'true') throw new Error('Run this test only on an isolated Windows CI runner')
+const require = createRequire(import.meta.url)
+const asar = require('@electron/asar')
+const expected = require('../package.json').version
+const profile = mkdtempSync(path.join(tmpdir(), 'nexora-update-'))
+const db = new DatabaseSync(path.join(profile, 'library.sqlite'))
+db.exec('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+const setting = db.prepare('INSERT INTO meta VALUES (?, ?)')
+setting.run('backgroundDefaultsV1', 'true')
+setting.run('tray', 'false')
+setting.run('refresh', '"manual"')
+db.close()
+const installDir = path.join(process.env.LOCALAPPDATA, 'Programs', 'nexora-hub')
+const executable = path.join(installDir, 'Nexora Hub.exe')
+const archive = path.join(installDir, 'resources', 'app.asar')
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+const installedVersion = () => {
+  try { return JSON.parse(asar.extractFile(archive, 'package.json').toString()).version } catch { return null }
+}
+async function launch() {
+  const child = spawn(executable, [`--user-data-dir=${profile}`, '--remote-debugging-port=0'], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+  let output = ''
+  child.stdout.on('data', data => { output += data })
+  child.stderr.on('data', data => { output += data })
+  let match
+  for (let i = 0; i < 300; i++) {
+    match = output.match(/DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/\S+)/)
+    if (match || child.exitCode !== null) break
+    await wait(100)
+  }
+  if (!match) throw new Error(`App did not start: ${output}`)
+  const browser = await chromium.connectOverCDP(match[1])
+  let page
+  for (let i = 0; i < 300; i++) {
+    page = browser.contexts().flatMap(context => context.pages()).find(candidate => candidate.url().includes('index.html'))
+    if (page) break
+    await wait(100)
+  }
+  if (!page) throw new Error(`No window: ${output}`)
+  await page.waitForFunction(() => Boolean(window.hub), null, { timeout: 30000 })
+  return { child, browser, page }
+}
+async function main() {
+  assert.equal(installedVersion(), '0.1.4-alpha.0')
+  const first = await launch()
+  await first.page.evaluate(async () => { await window.hub.preference('theme', 'light'); await window.hub.preference('language', 'sl') })
+  await first.page.waitForFunction(async () => (await window.hub.snapshot()).update === 'ready', null, { timeout: 240000 })
+  // Restarting the application may close CDP before the IPC call resolves.
+  await first.page.evaluate(() => window.hub.installUpdate()).catch(() => {})
+  for (let i = 0; i < 240 && installedVersion() !== expected; i++) await wait(1000)
+  assert.equal(installedVersion(), expected, 'New version was not installed')
+  await first.browser.close().catch(() => {})
+  // The NSIS updater can reopen the application. This VM is dedicated to this test.
+  spawnSync('taskkill.exe', ['/F', '/IM', 'Nexora Hub.exe', '/T'], { stdio: 'ignore' })
+  await wait(1500)
+  const second = await launch()
+  try {
+    const snapshot = await second.page.evaluate(() => window.hub.snapshot())
+    assert.equal(snapshot.version, expected)
+    assert.equal(snapshot.settings.theme, 'light')
+    assert.equal(snapshot.settings.language, 'sl')
+    console.log(`Updated to ${expected}; preferences survived installation.`)
+  } finally { second.child.kill(); await second.browser.close().catch(() => {}) }
+}
+main().catch(error => { console.error(error); process.exitCode = 1 })
