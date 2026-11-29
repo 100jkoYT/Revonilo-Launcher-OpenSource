@@ -1,5 +1,11 @@
 import type { Language } from '../shared/contracts'
 const sl = {
+  'Show on Home': 'Prikaži na zaèetni strani',
+  'Hide from Home': 'Skrij z zaèetne strani',
+  'Uninstall via Steam': 'Odstrani prek Steama',
+  'Open Steam uninstall': 'Odpri odstranjevanje v Steamu',
+  'Steam will open its uninstall flow. Confirm there to remove the installed game files. Saved data may be kept by Steam.': 'Steam bo odprl odstranjevanje. Tam potrdi odstranitev namešèenih datotek igre. Steam lahko shrani podatke o igri.',
+  'To uninstall this game from your computer, use its platform or the system uninstaller. Removing a manual entry only removes it from Revonilo.': 'Za odstranitev igre iz raèunalnika uporabi njeno platformo ali sistemski odstranjevalnik. Odstranitev roèno dodanega vnosa odstrani igro samo iz Revonila.',
   'Historical low': 'NajniÅ¾ja pretekla cena',
   'Date unavailable': 'Datum ni na voljo',
   'Historical low reported by CheapShark; it may not be available now.': 'NajniÅ¾ja pretekla cena po podatkih CheapSharka; trenutno morda ni na voljo.',

@@ -34,6 +34,8 @@ export function GameDetails({
   resetCover,
   loadAchievements,
   remove,
+  toggleHome,
+  uninstall,
   lang,
   note,
   saveNote,
@@ -49,6 +51,8 @@ export function GameDetails({
   resetCover: () => void
   loadAchievements: (id: string) => Promise<AchievementData | null>
   remove: () => void
+  toggleHome: () => void
+  uninstall: () => void
   lang: string
   note: string
   saveNote: (value: string) => void
@@ -57,6 +61,7 @@ export function GameDetails({
   const [achievements, setAchievements] = useState<AchievementData | null>(null)
   const [loadingAchievements, setLoadingAchievements] = useState(true)
   const [confirmRemove, setConfirmRemove] = useState(false)
+  const [confirmUninstall, setConfirmUninstall] = useState(false)
   useEffect(() => {
     let active = true
     setLoadingAchievements(true)
@@ -105,8 +110,12 @@ export function GameDetails({
             {t('Choose artwork')}
           </button>
           {game.customCover && <button className="secondary-btn" onClick={resetCover}>{t('Reset artwork')}</button>}
+          <button className="secondary-btn" onClick={toggleHome}>{t(game.hiddenFromHome ? 'Show on Home' : 'Hide from Home')}</button>
+          {game.platform === 'steam' && game.installed && <button className="secondary-btn" disabled={game.running || game.session !== 'idle'} onClick={() => setConfirmUninstall(true)}><Trash2 size={15}/>{t('Uninstall via Steam')}</button>}
           {game.platform === 'manual' && <button className="secondary-btn" disabled={game.running || game.session === 'starting'} onClick={() => setConfirmRemove(true)}><Trash2 size={15}/>{t('Remove game')}</button>}
         </div>
+        {game.installed && game.platform !== 'steam' && <p>{t('To uninstall this game from your computer, use its platform or the system uninstaller. Removing a manual entry only removes it from Revonilo.')}</p>}
+        {confirmUninstall && <div className="remove-confirm"><p>{t('Steam will open its uninstall flow. Confirm there to remove the installed game files. Saved data may be kept by Steam.')}</p><button className="secondary-btn" onClick={() => setConfirmUninstall(false)}>{t('Cancel')}</button><button className="secondary-btn" onClick={() => { setConfirmUninstall(false); uninstall() }}>{t('Open Steam uninstall')}</button></div>}
         {confirmRemove && <div className="remove-confirm"><p>{t('Remove this manually added game from your library?')}</p><button className="secondary-btn" onClick={() => setConfirmRemove(false)}>{t('Cancel')}</button><button className="secondary-btn" onClick={remove}>{t('Remove')}</button></div>}
         <dl className="detail-facts">
           {(

@@ -236,7 +236,17 @@ export class Library {
       .filter((r) => r.platform === 'manual')
       .map((r) => ({ ...r, installed: !!r.installed }))
   }
+  hiddenFromHome(): string[] {
+    const value = this.setting('hiddenFromHomeV1')
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
+  }
+  setHiddenFromHome(id: string, hidden: boolean) {
+    const ids = new Set(this.hiddenFromHome())
+    if (hidden) ids.add(id); else ids.delete(id)
+    this.save('hiddenFromHomeV1', [...ids])
+  }
   games(running: Set<string>, sessions: ReadonlyMap<string, SessionState> = new Map(), steamTimes: ReadonlyMap<string, number> = new Map()): Game[] {
+    const hidden = new Set(this.hiddenFromHome())
     return this.rows().map((r) => {
       const art = (kind: string, file: string | null) =>
         file
@@ -256,6 +266,7 @@ export class Library {
         installed: !!r.installed,
         lastPlayed: r.lastPlayed,
         favorite: !!r.favorite,
+        hiddenFromHome: hidden.has(r.id),
         seconds: r.seconds,
         steamSeconds: r.platform === 'steam' ? steamTimes.get(r.target) ?? null : null,
         customCover: !!r.customCover,

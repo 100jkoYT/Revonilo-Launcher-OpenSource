@@ -451,6 +451,8 @@ export default function App() {
           resetCover={() => void run(() => api!.resetCover(selected.id))}
           loadAchievements={loadAchievements}
           remove={() => void run(async () => { await api!.removeGame(selected.id); setDetail(null) })}
+          toggleHome={() => void run(() => api!.hideFromHome(selected.id, !selected.hiddenFromHome))}
+          uninstall={() => void run(() => api!.uninstallGame(selected.id))}
           note={data?.notes?.[selected.id] ?? ''}
           saveNote={value => void run(async () => { await api!.setGameNote(selected.id, value); message('Note saved') })}
         />

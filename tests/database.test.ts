@@ -200,3 +200,16 @@ test('wishlist and collections persist securely without losing library metadata'
   assert.deepEqual(reopened.wishlist(), [])
   reopened.close()
 })
+
+test('home visibility survives rescans and can be restored without removing the game', () => {
+  const db = new Library(':memory:')
+  try {
+    db.reconcile([scan([game])])
+    db.setHiddenFromHome(game.id, true)
+    db.reconcile([scan([game])])
+    assert.equal(db.games(new Set())[0].hiddenFromHome, true)
+    assert.equal(db.entry(game.id).installed, true)
+    db.setHiddenFromHome(game.id, false)
+    assert.equal(db.games(new Set())[0].hiddenFromHome, false)
+  } finally { db.close() }
+})

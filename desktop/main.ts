@@ -392,6 +392,18 @@ function registerIPC() {
     library.favorite(idOf(id), val)
     notify()
   })
+  handle('game:home-visibility', (value, hidden) => {
+    if (typeof hidden !== 'boolean') throw new Error('invalid-setting')
+    library.setHiddenFromHome(idOf(value), hidden)
+    notify()
+  })
+  handle('game:uninstall', async (value) => {
+    const id = idOf(value)
+    const game = library.entry(id)
+    if (!game.installed || game.platform !== 'steam' || !/^\d{1,12}$/.test(game.target)) throw new Error('uninstall-unavailable')
+    if (running.has(id) || watching.has(id) || launching.has(id) || platformProcesses.has(id)) throw new Error('already-running')
+    await shell.openExternal('steam://uninstall/' + game.target)
+  })
   handle('game:note', (id, value) => { library.setNote(idOf(id), value); notify() })
   handle('game:remove', async (value) => {
     if (scan) await scan

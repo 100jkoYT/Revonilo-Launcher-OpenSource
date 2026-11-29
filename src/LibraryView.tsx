@@ -38,7 +38,7 @@ export function Spotlight({
 }) {
   const [index, setIndex] = useState(0)
   const picks = [...games]
-    .filter((g) => g.installed)
+    .filter((g) => g.installed && !g.hiddenFromHome)
     .sort(
       (a, b) =>
         Number(!!b.hero) - Number(!!a.hero) ||
@@ -205,7 +205,9 @@ export function LibraryView({
     localStorage.setItem('nexora-view', v)
   }
   const base = games.filter((g) =>
-    page === 'Favorites'
+    page === 'Home'
+      ? !g.hiddenFromHome
+      : page === 'Favorites'
       ? g.favorite
       : page === 'Installed games'
         ? g.installed

@@ -13,6 +13,7 @@ export interface Game {
   platform: Platform
   installed: boolean
   favorite: boolean
+  hiddenFromHome: boolean
   lastPlayed: number
   seconds: number
   size: number
@@ -78,6 +79,8 @@ export interface HubAPI {
   refresh(): Promise<void>
   importGame(): Promise<string | null>
   removeGame(id: string): Promise<void>
+  hideFromHome(id: string, hidden: boolean): Promise<void>
+  uninstallGame(id: string): Promise<void>
   checkUpdate(): Promise<void>
   installUpdate(): Promise<void>
   searchStore(query: string): Promise<StoreGame[]>

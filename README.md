@@ -1,8 +1,21 @@
-# Revonilo Launcher – Open Source PC Game Launcher for Windows and Linux
+# Revonilo Launcher â€“ Open Source PC Game Launcher for Windows and Linux
 
 **All your games. One launcher.** Revonilo Launcher is a local game launcher for Windows 10, Windows 11, and Linux x64. It uses Electron, React, strict TypeScript, Vite, Tailwind CSS, Lucide icons, and SQLite.
 
 The source code is available under the [MIT License](LICENSE).
+
+[**Download for Windows & Linux**](https://github.com/100jkoYT/Revonilo-Launcher-OpenSource/releases/latest) · [**Watch the video**](https://github.com/100jkoYT/Revonilo-Launcher-OpenSource/releases/download/v1.0.4/Revonilo-TikTok-Natural-EN.mp4)
+
+![Revonilo Launcher game library with an example collection](docs/screenshots/library.jpg)
+
+*Example library. Game artwork belongs to its respective owners.*
+
+### Find your next deal
+
+![Revonilo Launcher store comparison and example offers](docs/screenshots/store.jpg)
+
+*Example offers in USD; prices and availability can change.*
+
 
 ## Linux
 
@@ -20,7 +33,7 @@ Linux automatically detects Steam and supports manual games. Epic, Ubisoft, EA, 
 
 Download the Windows installer from the project's GitHub Releases page and open it to install for the current Windows user. The installer includes the runtime. The installer is unsigned.
 
-On first launch, Revonilo Launcher scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, or mark it as a favorite. **Ctrl+K** focuses library search.
+On first launch, Revonilo Launcher scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, mark it as a favorite, or hide it from Home without uninstalling. Installed Steam games can be removed through Steam’s confirmation flow; use the relevant platform or system uninstaller for other games. **Ctrl+K** focuses library search.
 
 | Source | Discovery and launching |
 | --- | --- |
@@ -47,7 +60,7 @@ Library titles, paths, artwork references, and settings are protected with Windo
 - Steam's last-played timestamp and successful Revonilo Launcher launch requests populate **Recently played**. A platform handoff records a launch request. Runtime measurement applies to directly launched manual processes while Revonilo Launcher is open. A bootstrapper that exits after starting another process will have a short measured session.
 - Steam playtime and achievement details come from the most recently used Steam account's local cache and may be unavailable or incomplete. Epic playtime only includes processes Revonilo Launcher could track while it was running; it is not the account's total Epic playtime. Achievement data from Epic and manual games is unavailable.
 - A completed scan marks disappeared installations unavailable and retains their history. A partially unreadable provider scan retains previous entries and shows a warning.
-- **Settings → Scan folders** accepts a Steam library root, its `steamapps` directory, or an Epic manifest directory. Choose a standalone executable through **Add game**.
+- **Settings â†’ Scan folders** accepts a Steam library root, its `steamapps` directory, or an Epic manifest directory. Choose a standalone executable through **Add game**.
 - Choose English or Slovenian, a light or dark theme, and a preset or custom accent. Library refresh can run on startup, every 15 minutes while Revonilo Launcher is open, or on demand.
 - With **Minimize to system tray** enabled, minimizing or closing the window hides it. Double-click the tray icon to reopen it, or choose **Quit** from its menu.
 
