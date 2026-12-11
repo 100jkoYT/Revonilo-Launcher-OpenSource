@@ -404,6 +404,7 @@ function registerIPC() {
     if (running.has(id) || watching.has(id) || launching.has(id) || platformProcesses.has(id)) throw new Error('already-running')
     await shell.openExternal('steam://uninstall/' + game.target)
   })
+  handle('game:title', (id, value) => { library.setGameTitle(idOf(id), value); notify() })
   handle('game:note', (id, value) => { library.setNote(idOf(id), value); notify() })
   handle('game:remove', async (value) => {
     if (scan) await scan

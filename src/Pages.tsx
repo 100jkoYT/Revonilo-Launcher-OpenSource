@@ -36,6 +36,7 @@ export function GameDetails({
   remove,
   toggleHome,
   uninstall,
+  rename,
   lang,
   note,
   saveNote,
@@ -53,10 +54,13 @@ export function GameDetails({
   remove: () => void
   toggleHome: () => void
   uninstall: () => void
+  rename: (value: string | null) => void
   lang: string
   note: string
   saveNote: (value: string) => void
 }) {
+  const [editingTitle, setEditingTitle] = useState(false)
+  const [titleDraft, setTitleDraft] = useState(game.title)
   const [noteDraft, setNoteDraft] = useState(note)
   const [achievements, setAchievements] = useState<AchievementData | null>(null)
   const [loadingAchievements, setLoadingAchievements] = useState(true)
@@ -86,6 +90,13 @@ export function GameDetails({
           {t(platforms[game.platform])}
         </div>
         <h2>{game.title}</h2>
+        {!editingTitle ? <button className="secondary-btn" onClick={() => { setTitleDraft(game.title); setEditingTitle(true) }}>{t('Rename game')}</button> : <form className="rename-game" onSubmit={event => { event.preventDefault(); const title = titleDraft.trim(); if (title && title.length <= 120 && ![...title].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) { rename(title); setEditingTitle(false) } }}>
+          <label htmlFor="game-title">{t('Game name')}</label>
+          <input id="game-title" value={titleDraft} onChange={event => setTitleDraft(event.target.value)} maxLength={120} autoFocus />
+          <button type="submit" className="primary-btn" disabled={!titleDraft.trim()}>{t('Save name')}</button>
+          <button type="button" className="secondary-btn" onClick={() => setEditingTitle(false)}>{t('Cancel')}</button>
+          {game.customTitle && <button type="button" className="secondary-btn" onClick={() => { rename(null); setEditingTitle(false) }}>{t('Restore original name')}</button>}
+        </form>}
         {!game.installed && game.platform === 'steam' && game.lastPlayed > 0 && <p>{t('Previously played on Steam')}</p>}
         <div className="detail-actions">
           <button

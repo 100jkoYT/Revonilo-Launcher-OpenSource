@@ -1,5 +1,9 @@
 import type { Language } from '../shared/contracts'
 const sl = {
+  'Rename game': 'Preimenuj igro',
+  'Game name': 'Ime igre',
+  'Save name': 'Shrani ime',
+  'Restore original name': 'Obnovi izvirno ime',
   'Show on Home': 'Prikaži na zaèetni strani',
   'Hide from Home': 'Skrij z zaèetne strani',
   'Uninstall via Steam': 'Odstrani prek Steama',

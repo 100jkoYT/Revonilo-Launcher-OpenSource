@@ -180,6 +180,18 @@ export class Library {
     } else delete notes[id]
     this.save('notesV1', notes)
   }
+  customGameTitles(): Record<string, string> {
+    const value = this.setting('customGameTitlesV1')
+    return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, string> : {}
+  }
+  setGameTitle(id: string, input: unknown) {
+    this.entry(id)
+    if (input !== null && (typeof input !== 'string' || !input.trim() || input.length > 120 || [...input].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127))) throw new Error('invalid-game-title')
+    const titles = this.customGameTitles()
+    if (input === null) delete titles[id]
+    else titles[id] = (input as string).trim()
+    this.save('customGameTitlesV1', titles)
+  }
   collectionCreate(id: string, input: unknown) {
     if (!/^[0-9a-f-]{36}$/i.test(id) || typeof input !== 'string') throw new Error('invalid-collection')
     const name = input.trim()
@@ -247,6 +259,7 @@ export class Library {
   }
   games(running: Set<string>, sessions: ReadonlyMap<string, SessionState> = new Map(), steamTimes: ReadonlyMap<string, number> = new Map()): Game[] {
     const hidden = new Set(this.hiddenFromHome())
+    const titles = this.customGameTitles()
     return this.rows().map((r) => {
       const art = (kind: string, file: string | null) =>
         file
@@ -260,7 +273,8 @@ export class Library {
       return {
         id: r.id,
         platform: r.platform,
-        title: r.title,
+        title: Object.hasOwn(titles, r.id) ? titles[r.id] : r.title,
+        customTitle: Object.hasOwn(titles, r.id),
         location: r.location,
         size: r.size,
         installed: !!r.installed,

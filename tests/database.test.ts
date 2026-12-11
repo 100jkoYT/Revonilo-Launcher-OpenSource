@@ -213,3 +213,27 @@ test('home visibility survives rescans and can be restored without removing the 
     assert.equal(db.games(new Set())[0].hiddenFromHome, false)
   } finally { db.close() }
 })
+
+test('custom game names survive refresh and restart and restore the latest platform title', async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'revonilo-title-'))
+  const file = path.join(dir, 'library.sqlite')
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const db = new Library(file)
+  db.reconcile([scan([game])])
+  assert.throws(() => db.setGameTitle(game.id, '   '))
+  assert.throws(() => db.setGameTitle(game.id, 'bad\nname'))
+  assert.throws(() => db.setGameTitle('unknown', 'Name'))
+  db.setGameTitle(game.id, '  My game  ')
+  db.reconcile([scan([{ ...game, title: 'Updated platform title' }])])
+  assert.equal(db.games(new Set())[0].title, 'My game')
+  assert.equal(db.entry(game.id).title, 'Updated platform title')
+  db.close()
+  const reopened = new Library(file)
+  try {
+    assert.equal(reopened.games(new Set())[0].title, 'My game')
+    assert.equal(reopened.games(new Set())[0].customTitle, true)
+    reopened.setGameTitle(game.id, null)
+    assert.equal(reopened.games(new Set())[0].title, 'Updated platform title')
+    assert.equal(reopened.games(new Set())[0].customTitle, false)
+  } finally { reopened.close() }
+})

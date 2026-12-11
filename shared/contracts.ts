@@ -10,6 +10,7 @@ export type Language = 'en' | 'sl'
 export interface Game {
   id: string
   title: string
+  customTitle: boolean
   platform: Platform
   installed: boolean
   favorite: boolean
@@ -95,6 +96,7 @@ export interface HubAPI {
   collectionDelete(id: string): Promise<void>
   collectionGame(id: string, gameId: string, included: boolean): Promise<void>
   setGameNote(id: string, note: string): Promise<void>
+  setGameTitle(id: string, title: string | null): Promise<void>
   favorite(id: string, value: boolean): Promise<void>
   launch(id: string): Promise<void>
   exitGame(id: string): Promise<void>

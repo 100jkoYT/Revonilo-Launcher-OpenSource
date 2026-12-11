@@ -33,7 +33,7 @@ Linux automatically detects Steam and supports manual games. Epic, Ubisoft, EA, 
 
 Download the Windows installer from the project's GitHub Releases page and open it to install for the current Windows user. The installer includes the runtime. The installer is unsigned.
 
-On first launch, Revonilo Launcher scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, mark it as a favorite, or hide it from Home without uninstalling. Installed Steam games can be removed through Steam’s confirmation flow; use the relevant platform or system uninstaller for other games. **Ctrl+K** focuses library search.
+On first launch, Revonilo Launcher scans local Steam and Epic manifests. Select **Add game** to choose a trusted standalone Windows game executable. Select a card to open its details, launch it, change its artwork, mark it as a favorite, rename it locally, or hide it from Home without uninstalling. Installed Steam games can be removed through Steam’s confirmation flow; use the relevant platform or system uninstaller for other games. **Ctrl+K** focuses library search.
 
 | Source | Discovery and launching |
 | --- | --- |

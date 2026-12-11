@@ -21,6 +21,7 @@ const api: HubAPI = {
   collectionDelete: (id) => ipcRenderer.invoke('collection:delete', id),
   collectionGame: (id, gameId, included) => ipcRenderer.invoke('collection:game', id, gameId, included),
   setGameNote: (id, note) => ipcRenderer.invoke('game:note', id, note),
+  setGameTitle: (id, title) => ipcRenderer.invoke('game:title', id, title),
   favorite: (id, value) => ipcRenderer.invoke('game:favorite', id, value),
   launch: (id) => ipcRenderer.invoke('game:launch', id),
   exitGame: (id) => ipcRenderer.invoke('game:exit', id),

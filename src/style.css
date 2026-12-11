@@ -1501,3 +1501,7 @@ option {
     transition-duration: 0.01ms !important;
   }
 }
+
+.rename-game { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.rename-game label { flex-basis: 100%; color: var(--muted); font-size: 13px; }
+.rename-game input { flex: 1 1 200px; min-width: 0; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
